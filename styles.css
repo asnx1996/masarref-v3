@@ -495,6 +495,9 @@
   .bar i.over{background:var(--red-text)}
   .env-sub{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:6px}
   .env-carry{font-size:.66rem;color:var(--primary-text);font-weight:600;margin-top:5px}
+  .env-fix{display:block;width:100%;margin-top:8px;padding:9px 12px;min-height:40px;border:0;border-radius:12px;
+    background:var(--red-soft);color:var(--red-text);font:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+  .env-fix:active{transform:scale(.98)}
   .sec-head{font-weight:700;font-size:.95rem;margin:18px 4px 10px}
 
   /* ---------- قائمة الظرف المنسدلة (حركات التصنيف بمكانها) ---------- */

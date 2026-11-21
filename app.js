@@ -580,13 +580,13 @@ $('modal').addEventListener('click', e => { if(e.target === $('modal')) modalClo
 /* ---------- تأكيد الحذف الموحّد — بدل confirm() المتصفح ----------
    نافذة تحذير واضحة: زر «لا، رجعني» هو الافتراضي، والحذف يحتاج ضغطة مقصودة.
    ترجع Promise<boolean> حتى تنستعمل: if(!(await confirmDel(...))) return; */
-function confirmDel(title, sub, okLabel){
+function confirmDel(title, sub, okLabel, icon){
   return new Promise(res => {
     const m = $('cfModal'), c = $('cfCard');
     if(!m || !c){ res(confirm(title + (sub ? '\n' + sub : ''))); return; }
     c.innerHTML = `
       <div class="grabber"></div>
-      <div class="cf-ico">${ic('trash','lg')}</div>
+      <div class="cf-ico">${ic(icon || 'trash','lg')}</div>
       <div class="cf-title">${esc(title)}</div>
       ${sub ? `<div class="cf-sub">${esc(sub)}</div>` : ''}
       <div class="cf-actions">
@@ -1382,6 +1382,7 @@ function render(){
           ${plain > 0 ? `<div class="env-carry">💸 منها سحب فقط من الصناديق (ما يرجع): ${fmt(plain)}</div>` : ''}
           ${repIn > 0 ? `<div class="env-carry">⏳ انخصمت منه سلفة الفترة الماضية (انصرفت قبل): ${fmt(repIn)}</div>` : ''}
         </div>
+        ${(left < 0 && !state.locked) ? `<button class="env-fix" type="button" onclick="openCoverDeficit(${esc(JSON.stringify(c.name))})">🏦 غطّي التجاوز (${fmt(-left)}) من صندوق</button>` : ''}
         ${isOpen ? envMovesHtml(c.name, saveNames) : ''}
       </div>`;
     delete spentByCat[c.name];
@@ -2078,15 +2079,36 @@ function renderFixState(){
   const fd = state.budget && state.budget.fixedDate;
   btn.textContent = fd ? '📌 تاريخ التثبيت: ' + fd : '📌 ثبّت الميزانية';
   btn.disabled = !!state.locked;
-  if(info) info.textContent = fd
+  const b = state.budget || {};
+  if(info) info.textContent = (fd
     ? 'مثبّتة من ' + fd + ' — السحب من هذا التاريخ وبعده سلفة تنخصم من الفترة الجاية'
-    : 'غير مثبّتة — السحب من الصناديق يغطّي المخصص';
+    : '⚠️ غير مثبّتة — ثبّتها يوم استلام الراتب حتى ينعرف نوع السحب')
+    + (b.salaryAt ? ' · 💵 الراتب انضاف: ' + stampText(b.salaryAt) : '')
+    + (b.savedAt ? ' · ✎ آخر تعديل للميزانية: ' + stampText(b.savedAt) : '');
+}
+/* وقت السيرفر (UTC) ← تاريخ ووقت بغداد */
+function stampText(ts){
+  try{
+    const d = new Date(ts);
+    if(isNaN(d)) return '';
+    return d.toLocaleString('en-GB', { timeZone:'Asia/Baghdad', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false }).replace(',', '');
+  }catch(_){ return ''; }
+}
+function stampDate(ts){
+  try{
+    const d = new Date(ts);
+    if(isNaN(d)) return '';
+    return d.toLocaleDateString('en-CA', { timeZone:'Asia/Baghdad' });
+  }catch(_){ return ''; }
 }
 function toggleBudgetFix(){
   if(state.locked) return;
   const p = state.budget || {};
   const fd = p.fixedDate || '';
-  const def = fd || periodDefaultDate(p, state.month);
+  /* الافتراضي: يوم اللي انضاف بيه الراتب (لو نعرفه) — هذا وقت التثبيت الصحيح */
+  const salD = p.salaryAt ? stampDate(p.salaryAt) : '';
+  const salOk = salD && (!hasPeriodDates(p) || (salD >= p.startDate && salD <= p.endDate));
+  const def = fd || (salOk ? salD : periodDefaultDate(p, state.month));
   const lim = hasPeriodDates(p) ? ` min="${esc(p.startDate)}" max="${esc(p.endDate)}"` : '';
   modalOpen(`
     <h2>📌 تثبيت الميزانية</h2>
@@ -2097,6 +2119,7 @@ function toggleBudgetFix(){
     </div>
     <label>تاريخ التثبيت</label>
     <input type="date" id="fxDate" value="${esc(def)}"${lim}>
+    ${p.salaryAt ? `<div class="hint" style="margin:4px 0 8px">💵 الراتب انضاف للميزانية: <b>${esc(stampText(p.salaryAt))}</b></div>` : ''}
     <button class="btn" id="fxSave">${fd ? 'حفظ التاريخ الجديد' : 'ثبّت'}</button>
     ${fd ? '<button class="btn ghost" id="fxClear">إلغاء التثبيت</button>' : ''}
     <button class="btn ghost" onclick="modalClose()">رجوع</button>
@@ -2290,28 +2313,44 @@ function wdKindHint(kind, to, v, withAvail){
   if(withAvail) h += `<br>متاح «${esc(to)}» هسه <b>${fmt(now)}</b>` + (v > 0 ? ` ← بعد السحب <b style="color:var(--primary)">${fmt(after)}</b>` : '');
   return h;
 }
-window.openWithdraw = (idx) => {
+/* السحب من صندوق لتصنيف مصاريف.
+   idx = صندوق محدد (من بطاقة الصندوق)؛ أو opts.to = تصنيف محدد
+   (من زر «غطّي التجاوز» باللوحة) وتختار الصندوق، ومعاه opts.amount.
+   ⚠ لو الميزانية مو مثبّتة ما نختار النوع بالسر: قبل چان «التلقائي»
+   يصير تغطية، والتغطية تحت المخصص ما تزيد المتاح — تقلّل اللي
+   ينستقطع من الراتب بس، فالفلوس تطلع من الصندوق وتختفي بـ«الباقي للصرف». */
+window.openWithdraw = (idx, opts) => {
   if(state.locked) return;
-  const c = (state.budget.categories||[])[idx];
-  if(!c) return;
-  const spendCats = (state.budget.categories||[]).filter(x => x.type !== 'save');
+  opts = opts || {};
+  const all = state.budget.categories || [];
+  const fixedFund = (idx == null) ? null : all[idx];
+  if(idx != null && !fixedFund) return;
+  const spendCats = all.filter(x => x.type !== 'save');
   if(!spendCats.length) return toast('ماكو تصنيفات مصاريف — أضف تصنيف من «الميزانية» أول', true);
-  const bal = fundBalance(c.name);
-  const catOpts = spendCats.map(x => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('');
+  const funds = fixedFund ? [fixedFund]
+    : all.filter(x => x.type === 'save' && !x.closed && fundBalance(x.name) > 0);
+  if(!funds.length) return toast('ماكو صندوق بيه رصيد تسحب منه', true);
+  const pinned = !!state.budget.fixedDate;
+  const catOpts = spendCats.map(x => `<option value="${esc(x.name)}"${x.name === opts.to ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  const kindOpts = (pinned
+      ? `<option value="">⚙️ تلقائي (حسب تاريخ التثبيت)</option>`
+      : `<option value="" selected disabled>— اختار نوع السحب —</option>`)
+    + Object.keys(WD_KINDS).map(k => `<option value="${k}">${WD_KINDS[k].label}</option>`).join('');
+  const title = fixedFund ? `سحب من «${esc(fixedFund.name)}»` : `غطّي «${esc(opts.to || '')}» من صندوق`;
   modalOpen(`
-    <h2>سحب من «${esc(c.name)}»</h2>
-    <div class="hint" style="margin:0 0 8px">رصيد الصندوق: <b style="color:var(--primary)">${fmt(bal)}</b>. السحب يروح لتصنيف مصاريف.</div>
+    <h2>${title}</h2>
+    ${fixedFund
+      ? `<div class="hint" style="margin:0 0 8px">رصيد الصندوق: <b style="color:var(--primary)">${fmt(fundBalance(fixedFund.name))}</b>. السحب يروح لتصنيف مصاريف.</div>`
+      : `<label>🏦 من صندوق</label><select id="wdFund">${funds.map(f => `<option value="${esc(f.name)}">${esc(f.name)} — ${fmt(fundBalance(f.name))}</option>`).join('')}</select>`}
+    ${pinned ? '' : `<div class="hint" style="margin:8px 0;color:var(--red-text)">⚠️ الميزانية <b>مو مثبّتة</b> — فما نعرف إذا السحب قبل الراتب لو بعده. اختار النوع بنفسك، أو <a href="#" id="wdPin">📌 ثبّتها هسه</a>.</div>`}
     <div class="row">
-      <div><label>المبلغ</label><input type="tel" id="wdAmount" inputmode="numeric" placeholder="0"></div>
+      <div><label>المبلغ</label><input type="tel" id="wdAmount" inputmode="numeric" placeholder="0"${opts.amount ? ` value="${Number(opts.amount).toLocaleString('en-US')}"` : ''}></div>
       <div><label>التاريخ</label><input type="date" id="wdDate" value="${periodDefaultDate(state.budget, state.month)}"></div>
     </div>
     <label>💸 لتصنيف المصاريف</label>
     <select id="wdTo">${catOpts}</select>
     <label style="margin-top:10px">نوع السحب</label>
-    <select id="wdKind">
-      <option value="">⚙️ تلقائي (حسب تاريخ التثبيت)</option>
-      ${Object.keys(WD_KINDS).map(k => `<option value="${k}">${WD_KINDS[k].label}</option>`).join('')}
-    </select>
+    <select id="wdKind">${kindOpts}</select>
     <div class="hint" id="wdToHint" style="margin:6px 0 0"></div>
     <label style="margin-top:10px">السبب (اختياري)</label><input type="text" id="wdDesc" placeholder="شنو الغرض؟">
     <button class="btn" id="wdSave">سحب</button>
@@ -2319,36 +2358,68 @@ window.openWithdraw = (idx) => {
   `);
   liveFormat($('wdAmount'));
   setTimeout(() => { try{ $('wdAmount').focus(); }catch(_){} }, 260);
+  if($('wdPin')) $('wdPin').onclick = (ev) => { ev.preventDefault(); toggleBudgetFix(); };
+  const curFund = () => fixedFund ? fixedFund.name : $('wdFund').value;
+  /* النوع الفعلي: اليدوي، أو التلقائي لو مثبّتة — وإلا null (لازم يختار) */
+  const curKind = (date) => {
+    const sel = $('wdKind').value;
+    if(sel && WD_KINDS[sel]) return sel;
+    return pinned ? wdResolveKind('', date) : null;
+  };
+  /* شكد من المبلغ يزيد متاح التصنيف فعلاً لو تغطية */
+  const coverGain = (to, v) => {
+    const spendCat = spendCats.find(x => x.name === to);
+    const alloc = Number((spendCat || {}).amount) || 0;
+    const wdNow = catFundParts(to).wd;
+    return Math.max(0, wdNow + v - Math.max(alloc, wdNow));
+  };
   /* الجواب لازم يبين قبل ما تسحب: شنو نوع السحب، وشكد يصير المتاح */
   const wdRefresh = () => {
     const to = $('wdTo').value, v = num($('wdAmount').value);
     const date = $('wdDate').value || periodDefaultDate(state.budget, state.month);
-    const sel = $('wdKind').value;
-    const kind = wdResolveKind(sel, date);
-    let h = sel ? '' : `<small style="color:var(--muted)">تلقائي ← ${WD_KINDS[kind].label} (${state.budget.fixedDate ? 'الميزانية مثبّتة من ' + esc(state.budget.fixedDate) : 'الميزانية مو مثبّتة'})</small><br>`;
-    h += wdKindHint(kind, to, v, true);
+    const bal = fundBalance(curFund());
+    const kind = curKind(date);
+    let h = '';
+    if(!kind){
+      h = `<span style="color:var(--muted)">متاح «${esc(to)}» هسه <b>${fmt(catAvailable(to))}</b> — اختار النوع حتى تشوف شكد يصير.</span>`;
+    } else {
+      if(!$('wdKind').value) h = `<small style="color:var(--muted)">تلقائي ← ${WD_KINDS[kind].label} (الميزانية مثبّتة من ${esc(state.budget.fixedDate)})</small><br>`;
+      h += wdKindHint(kind, to, v, true);
+      if(kind === 'cover' && v > 0){
+        const g = coverGain(to, v);
+        if(g < v) h += `<br><span style="color:var(--red-text)">⚠ التغطية تزيد متاح «${esc(to)}» بـ<b>${fmt(g)}</b> بس — الـ${fmt(v - g)} الباقية ما توصل للتصنيف: تقلّل اللي ينستقطع من راتبك وتروح لـ«الباقي للصرف». لو تريد تصرفها هسه اختار «سلفة» أو «سحب فقط».</span>`;
+      }
+    }
     if(v > bal) h += `<br><span style="color:var(--red)">⚠ أكثر من رصيد الصندوق (${fmt(bal)})</span>`;
     $('wdToHint').innerHTML = h;
   };
   wdRefresh();
-  $('wdTo').addEventListener('change', wdRefresh);
+  ['wdTo','wdKind','wdDate','wdFund'].forEach(id => { if($(id)) $(id).addEventListener('change', wdRefresh); });
   $('wdAmount').addEventListener('input', wdRefresh);
-  $('wdDate').addEventListener('change', wdRefresh);
-  $('wdKind').addEventListener('change', wdRefresh);
   $('wdSave').onclick = async () => {
     const amount = num($('wdAmount').value);
     if(amount <= 0) return toast('دخّل المبلغ', true);
+    const fund = curFund();
+    const bal = fundBalance(fund);
     if(amount > bal) return toast('المبلغ أكثر من رصيد الصندوق (' + fmt(bal) + ')', true);
     const date = $('wdDate').value || periodDefaultDate(state.budget, state.month);
+    const kind = curKind(date);
+    if(!kind) return toast('اختار نوع السحب — الميزانية مو مثبّتة', true);
     const reason = $('wdDesc').value.trim();
     const toCat = $('wdTo').value;
-    const kind = wdResolveKind($('wdKind').value, date);
+    if(kind === 'cover'){
+      const g = coverGain(toCat, amount);
+      if(g < amount && !(await confirmDel(
+        'التغطية تزيد متاح «' + toCat + '» بـ' + fmt(g) + ' بس',
+        'الباقي (' + fmt(amount - g) + ') يطلع من الصندوق ويقلّل الاستقطاع من الراتب بس — ما تكدر تصرفه من هذا التصنيف. متأكد؟',
+        'سجّل تغطية', 'bank'))) return;
+    }
     loading(true);
     try{
       const res = await apiPost({
         action:'withdrawFund', month: state.month, date, amount,
         desc: reason ? (WD_KINDS[kind].prefix + reason) : '',
-        fund: c.name, toCategory: toCat, kind
+        fund, toCategory: toCat, kind
       });
       if(guardAuth(res)) return;
       if(!res.ok) throw new Error(res.error || 'خطأ');
@@ -2360,6 +2431,11 @@ window.openWithdraw = (idx) => {
     }catch(err){ toast('ما انسحب: ' + err.message, true); }
     finally{ loading(false); }
   };
+};
+/* من اللوحة: تصنيف متجاوز ← غطّي التجاوز من صندوق مباشرة */
+window.openCoverDeficit = (name) => {
+  const deficit = Math.max(0, -catAvailable(name));
+  window.openWithdraw(null, { to: name, amount: deficit });
 };
 
 /* ============================================================
@@ -2531,7 +2607,7 @@ window.openFundMenu = (idx) => {
     ${goalLine ? `<div class="hint" style="margin:0 0 10px;text-align:center">${goalLine}</div>` : ''}
     ${state.locked ? '<div class="hint" style="margin:0 0 10px">🔒 هذه الفترة مقفلة — العرض بس.</div>' : ''}
     ${(!state.locked && isClosed) ? '<div class="hint" style="margin:0 0 10px">🔒 الصندوق مغلق — افتحه أول حتى تتحرك فلوسه.</div>' : ''}
-    ${act('openWithdraw(' + idx + ')', '🏦', 'سحب', (state.budget && state.budget.fixedDate) ? 'لتصنيف مصاريف — تغطية أو سلفة أو سحب فقط (التلقائي: سلفة، لأن الميزانية مثبّتة)' : 'لتصنيف مصاريف — تغطية أو سلفة أو سحب فقط (التلقائي: تغطية)', frozen)}
+    ${act('openWithdraw(' + idx + ')', '🏦', 'سحب', (state.budget && state.budget.fixedDate) ? 'لتصنيف مصاريف — تغطية أو سلفة أو سحب فقط (التلقائي: سلفة، لأن الميزانية مثبّتة)' : 'لتصنيف مصاريف — تغطية أو سلفة أو سحب فقط (الميزانية مو مثبّتة: تختار النوع بنفسك)', frozen)}
     ${act('openDeposit(' + idx + ')', '💰', 'إيداع', 'من الفائض أو من فائض تصنيف مصاريف', frozen)}
     ${act('openFundTransfer(' + idx + ')', '⇄', 'نقل لصندوق ثاني',
           others.length ? 'تنقل بين صندوقين — ادخارك ما ينقص، بس ينتوزّع غير' : 'ماكو صندوق ثاني مفتوح',
@@ -4507,7 +4583,12 @@ $('btnSaveBudget').onclick = async () => {
     if(guardAuth(res)) return;
     if(!res.ok) throw new Error(res.error || 'خطأ');
     toast('انحفظت الميزانية ✓');
+    const prevSal = state.budget && state.budget.salaryAt;
     await loadMonth(state.month);
+    /* الراتب تغيّر والميزانية مو مثبّتة ← نذكّرك تثبّتها هسه، وإلا
+       السحب الجاي ما ينعرف إذا قبل الراتب لو بعده */
+    const nb = state.budget || {};
+    if(!nb.fixedDate && !state.locked && nb.salaryAt && nb.salaryAt !== prevSal) toggleBudgetFix();
   }catch(err){ toast('ما انحفظت: ' + err.message, true); }
   finally{ loading(false); }
 };
