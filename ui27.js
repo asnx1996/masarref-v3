@@ -30,6 +30,8 @@
   document.body.classList.add('ui27');
   const el = (tag, cls, html) => { const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; };
   const saveSet = () => new Set(((state.budget && state.budget.categories) || []).filter(c => c.type === 'save').map(c => c.name));
+  /* نص مركّب بيه أرقام أو أسماء: نسختين هنا. النصوص الثابتة ترجمتها بـi18n.js */
+  const EN = LANG.cur === 'en', L = (ar, en) => EN ? en : ar, days = n => n + (n === 1 ? ' day' : ' days'), cash = n => EN ? fmt(n).replace('د.ع', 'IQD') : fmt(n);
   const amt = n => (Number(n) || 0).toLocaleString('en-US');
 
   /* ---------- أيقونات التصنيفات — تنعرف من الاسم ---------- */
@@ -65,7 +67,7 @@
   const tog = el('button', 'h-btn'); tog.type = 'button'; tog.id = 'btnNight';
   const SUN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
   const MOON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.500 8.500 0 0 1 9.700 4a8.500 8.500 0 1 0 10.300 10.300z"/></svg>';
-  const paintTog = () => { const d = document.body.classList.contains('dark'); tog.innerHTML = d ? SUN : MOON; tog.setAttribute('aria-label', d ? 'الوضع الفاتح' : 'الوضع الليلي'); };
+  const paintTog = () => { const d = document.body.classList.contains('dark'); tog.innerHTML = d ? SUN : MOON; tog.setAttribute('aria-label', d ? L('الوضع الفاتح','Light mode') : L('الوضع الليلي','Night mode')); };
   tog.onclick = () => { applyPalette(document.body.classList.contains('dark') ? 'pocky' : 'pockynight'); paintTog(); if($('tab-settings').classList.contains('active')) renderSettings(); };
   document.querySelector('.head-actions').append(tog);
   const _applyDark = applyDark;
@@ -104,24 +106,24 @@
     const W = box.clientWidth, H = box.clientHeight;
     if(!pace || !pace.upto || pace.cap <= 0 || W < 80){ box.innerHTML = ''; $('paceCap').textContent = ''; return; }
     const { n, upto, cap, cum } = pace, pad = 24, top = 10, max = Math.max(cap, cum[upto-1]) * 1.04;
-    /* الوقت يمشي من اليمين لليسار، مثل القراية */
-    const X = i => W - 7 - (i / n) * (W - 14), Y = v => top + (1 - v / max) * (H - pad - top);
+    /* الوقت يمشي بنفس اتجاه القراية */
+    const X = i => EN ? 7 + (i / n) * (W - 14) : W - 7 - (i / n) * (W - 14), Y = v => top + (1 - v / max) * (H - pad - top);
     const pts = [[X(0), Y(0)], ...cum.map((v,i) => [X(i+1), Y(v)])];
     const line = pts.map((p,i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
     const end = pts[pts.length-1], diff = Math.round(cap * upto / n) - cum[upto-1];
-    box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="مخطط الصرف التراكمي">
+    box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${L('مخطط الصرف التراكمي','Cumulative spending chart')}">
       <path class="p-area" d="${line}L${end[0].toFixed(1)} ${Y(0)}L${X(0)} ${Y(0)}Z"/>
       <path class="p-even" d="M${X(0)} ${Y(0)}L${X(n)} ${Y(cap)}"/>
       <path class="p-line" d="${line}"/><path class="p-cur" id="pCur" d=""/>
       <circle class="p-dot" id="pDot" cx="${end[0]}" cy="${end[1]}" r="6"/>
-      <text x="${W-4}" y="${H-4}" text-anchor="start" direction="rtl">${shortDate(pace.a)}</text>
-      <text x="4" y="${H-4}" text-anchor="end" direction="rtl">${shortDate(pace.z)}</text></svg>`;
-    $('paceCap').innerHTML = `<b class="${diff < 0 ? 'bad' : ''}">${diff >= 0 ? 'أقل من المعدل بـ' + fmt(diff) : 'فوق المعدل بـ' + fmt(-diff)}</b><span><i></i>الصرف الموزون</span>`;
+      <text x="${W-4}" y="${H-4}" text-anchor="start" direction="rtl">${shortDate(EN ? pace.z : pace.a)}</text>
+      <text x="4" y="${H-4}" text-anchor="end" direction="rtl">${shortDate(EN ? pace.a : pace.z)}</text></svg>`;
+    $('paceCap').innerHTML = `<b class="${diff < 0 ? 'bad' : ''}">${diff >= 0 ? L('أقل من المعدل بـ' + fmt(diff), cash(diff) + ' under pace') : L('فوق المعدل بـ' + fmt(-diff), cash(-diff) + ' over pace')}</b><span><i></i>الصرف الموزون</span>`;
     pace.hit = (x) => {
-      const i = Math.max(1, Math.min(upto, Math.round((W - 7 - x) / (W - 14) * n)));
+      const i = Math.max(1, Math.min(upto, Math.round((EN ? x - 7 : W - 7 - x) / (W - 14) * n)));
       $('pDot').setAttribute('cx', pts[i][0]); $('pDot').setAttribute('cy', pts[i][1]);
       $('pCur').setAttribute('d', `M${pts[i][0]} ${top}V${Y(0)}`);
-      $('paceCap').innerHTML = `<b>${shortDate(addDays(pace.a, i-1))}</b><span>صرفت لهذا اليوم ${fmt(cum[i-1])}</span>`;
+      $('paceCap').innerHTML = `<b>${shortDate(addDays(pace.a, i-1))}</b><span>${L('صرفت لهذا اليوم ' + fmt(cum[i-1]), 'Spent by then ' + cash(cum[i-1]))}</span>`;
     };
   }
   $('pacePlot').addEventListener('pointermove', e => { if(pace && pace.hit) pace.hit(e.clientX - $('pacePlot').getBoundingClientRect().left); });
@@ -143,18 +145,20 @@
       env.classList.toggle('is-low', !over && left <= 20);
       env.style.setProperty('--note', noteOf(name));
       env.style.setProperty('--out', left / 100);
-      const slot = el('div', 'pk-slot', `<div class="pk-note"><i></i><b>${left}٪</b></div>`);
+      const slot = el('div', 'pk-slot', `<div class="pk-note"><i></i><b>${left}${L('٪','%')}</b></div>`);
       slot.setAttribute('aria-hidden', 'true');
       const body = el('div', 'pk-body');
       const host = env.querySelector('.env-head') || env;
       body.append(...[...host.childNodes]);
       top.prepend(el('span', 'pk-ic', gic(name)));
+      /* ممكن المترجم سبقنا على هاي العقدة */
+      if(EN) l.textContent = l.textContent.replace(/^Left /, 'باقي ').replace(/^Over /, 'تجاوز ');
       l.innerHTML = over ? (l.textContent.startsWith('تجاوز') ? `<small>تجاوز</small> ${esc(l.textContent.replace('تجاوز ', ''))}` : esc(l.textContent)) : `<small>باقي</small> ${esc(l.textContent.replace('باقي ', ''))}`;
       host.append(slot, body);
       const fix = env.querySelector('.env-fix');
       if(fix){ fix.title = fix.textContent.replace(EMO, ''); fix.textContent = 'غطّيه من صندوق'; }
     });
-    $('pockSum').textContent = cats.length && state._dash ? 'صرفت ' + fmt(state._dash.realSpending) + ' من ' + fmt(state._dash.totalAvail) : '';
+    $('pockSum').textContent = cats.length && state._dash ? L('صرفت ' + fmt(state._dash.realSpending) + ' من ' + fmt(state._dash.totalAvail), 'Spent ' + cash(state._dash.realSpending) + ' of ' + cash(state._dash.totalAvail)) : '';
   }
 
   /* ---------- اللوحات الثلاث تحت الجيوب ---------- */
@@ -172,8 +176,8 @@
       sec('آخر الحركات', '', recent.length ? recent.map(e => expRowHtml(e, sv)).join('') : '<p class="none">ماكو مصاريف بهاي الفترة. سجّل أول مصروف من زر الإضافة.</p>', "gotoTab('tab-add')", 'كل الحركات') +
       sec('صناديق الادخار', funds.length ? fmt(state._fundTotal || 0) : '', funds.length ? funds.map(f => {
         const pct = f.goal > 0 ? Math.max(0, Math.min(100, Math.round(f.bal / f.goal * 100))) : 0, done = f.goal > 0 && f.bal >= f.goal;
-        return `<button type="button" class="fundrow" onclick="gotoFunds()"><span class="rwrap">${ring(pct, done)}<b>${f.goal > 0 ? (done ? ic('check') : pct + '٪') : '—'}</b></span><span class="fr-t"><b>${esc(f.name)}</b><small>${done ? 'وصل الهدف' : f.goal > 0 ? 'باقي ' + fmt(f.goal - f.bal) : 'بلا هدف'}</small></span><b class="fr-a">${amt(f.bal)}</b></button>`; }).join('') : '<p class="none">ماكو صناديق بعد. ضيف أول صندوق من الميزانية.</p>', funds.length ? 'gotoFunds()' : "gotoTab('tab-budget')", funds.length ? 'سحب أو إيداع' : 'افتح الميزانية') +
-      (BILLS_ON ? sec('الفواتير', billsItems.length ? (due > 0 ? 'باقي ' + fmt(due) : 'كلها مدفوعة') : '', bills.length ? bills.map(b => `<div class="billrow${b.paid ? ' paid' : ''}"><button type="button" class="tick" aria-pressed="${!!b.paid}" aria-label="${b.paid ? 'رجّعها غير مدفوعة' : 'أشّرها مدفوعة'}: ${esc(b.name)}" onclick="toggleBill('${b.id}',${!b.paid})">${b.paid ? ic('check') : ''}</button><span class="fr-t"><b>${esc(b.name)}</b>${b.dueDay ? `<small>يوم ${b.dueDay}</small>` : ''}</span><b class="fr-a">${amt(b.amount)}</b></div>`).join('') : '<p class="none">ماكو فواتير هالشهر.</p>', "gotoTab('tab-bills')", 'إدارة الفواتير') : '');
+        return `<button type="button" class="fundrow" onclick="gotoFunds()"><span class="rwrap">${ring(pct, done)}<b>${f.goal > 0 ? (done ? ic('check') : pct + L('٪','%')) : '—'}</b></span><span class="fr-t"><b>${esc(f.name)}</b><small>${done ? 'وصل الهدف' : f.goal > 0 ? 'باقي ' + fmt(f.goal - f.bal) : 'بلا هدف'}</small></span><b class="fr-a">${amt(f.bal)}</b></button>`; }).join('') : '<p class="none">ماكو صناديق بعد. ضيف أول صندوق من الميزانية.</p>', funds.length ? 'gotoFunds()' : "gotoTab('tab-budget')", funds.length ? 'سحب أو إيداع' : 'افتح الميزانية') +
+      (BILLS_ON ? sec('الفواتير', billsItems.length ? (due > 0 ? 'باقي ' + fmt(due) : 'كلها مدفوعة') : '', bills.length ? bills.map(b => `<div class="billrow${b.paid ? ' paid' : ''}"><button type="button" class="tick" aria-pressed="${!!b.paid}" aria-label="${b.paid ? L('رجّعها غير مدفوعة','Mark unpaid') : L('أشّرها مدفوعة','Mark paid')}: ${esc(b.name)}" onclick="toggleBill('${b.id}',${!b.paid})">${b.paid ? ic('check') : ''}</button><span class="fr-t"><b>${esc(b.name)}</b>${b.dueDay ? `<small>يوم ${b.dueDay}</small>` : ''}</span><b class="fr-a">${amt(b.amount)}</b></div>`).join('') : '<p class="none">ماكو فواتير هالشهر.</p>', "gotoTab('tab-bills')", 'إدارة الفواتير') : '');
   };
   const _renderBills = renderBills;
   renderBills = function(){ _renderBills(); tidy(); if(dash.classList.contains('active')) renderDashView(); };
@@ -189,7 +193,7 @@
   };
   /* عناوين الأيام بسجل الحركات */
   const _list = renderExpenseList;
-  const dayName = iso => { const t = todayISO(); return iso === t ? 'اليوم' : iso === addDays(t, -1) ? 'أمس' : new Date(iso + 'T12:00').toLocaleDateString('ar-IQ-u-nu-latn', { weekday:'long', day:'numeric', month:'long' }); };
+  const dayName = iso => { const t = todayISO(); return iso === t ? L('اليوم','Today') : iso === addDays(t, -1) ? L('أمس','Yesterday') : new Date(iso + 'T12:00').toLocaleDateString(L('ar-IQ-u-nu-latn','en-GB'), { weekday:'long', day:'numeric', month:'long' }); };
   renderExpenseList = function(){
     _list();
     const by = new Map(state.expenses.map(e => [String(e.id), e])), rows = [...document.querySelectorAll('#expList > .exp[data-id]')], sum = {};
@@ -205,7 +209,7 @@
   const EMO = /^[\s\u{2190}-\u{2BFF}\u{1F000}-\u{1FAFF}\u{FE0F}\u{200D}]+/u;
   function tidy(){
     main.querySelectorAll('h2,label,.bl-stat>span:first-child,.goal-line>span:first-child,.fund-name,.bl-verdict,.env-carry').forEach(n => { const t = n.firstChild; if(t && t.nodeType === 3 && EMO.test(t.data)) t.data = t.data.replace(EMO, ''); });
-    main.querySelectorAll('.save-head').forEach(n => { const t = n.firstChild; if(t && t.nodeType === 3) t.data = 'صناديق الادخار'; });
+    main.querySelectorAll('.save-head').forEach(n => { const t = n.firstChild; if(t && t.nodeType === 3) t.data = L('صناديق الادخار','Savings funds'); });
     document.querySelectorAll('#saveList .fund').forEach(f => { f.querySelectorAll('.bar i').forEach(i => i.style.removeProperty('background')); });
   }
 
@@ -218,7 +222,7 @@
     const b = state.budget;
     if(!hasPeriodDates(b)) return;
     const left = monthProgress(state.month, b).left;
-    $('pbRange').textContent = shortDate(b.startDate) + ' ← ' + shortDate(b.endDate) + (left > 0 ? ' · باقي ' + arCount(left, 'يوم', 'يومين', 'أيام', 'يوم') : ' · انتهت');
+    $('pbRange').textContent = shortDate(b.startDate) + L(' ← ',' → ') + shortDate(b.endDate) + (left > 0 ? L(' · باقي ' + arCount(left, 'يوم', 'يومين', 'أيام', 'يوم'), ' · ' + days(left) + ' left') : L(' · انتهت',' · ended'));
   };
 
   const _render = render;
@@ -227,7 +231,7 @@
     const d = state._dash;
     if(d){
       const left = d.prog.left;
-      $('heroDay').innerHTML = !isReady() ? '' : left > 0 ? `تكدر تصرف <b>${fmt(d.canDaily)}</b> باليوم، وباقي ${arCount(left, 'يوم واحد', 'يومين', 'أيام', 'يوم')}` : 'هاي الفترة انتهت';
+      $('heroDay').innerHTML = !isReady() ? '' : left > 0 ? L(`تكدر تصرف <b>${fmt(d.canDaily)}</b> باليوم، وباقي ${arCount(left, 'يوم واحد', 'يومين', 'أيام', 'يوم')}`, `You can spend <b>${cash(d.canDaily)}</b> a day, ${days(left)} left`) : 'هاي الفترة انتهت';
       const inc = stats[1].querySelector('.val'), sp = stats[2].querySelector('.val');
       if(inc && sp) $('heroStats').hidden = !isReady();
     }
@@ -241,7 +245,7 @@
   label(q('tab-dash'), 'الرئيسية'); label(q('tab-add'), 'الحركات'); label(q('tab-budget'), 'الميزانية'); label(q('tab-bills'), 'الفواتير');
   label(q('tab-recon'), 'المطابقة'); label(q('tab-ledger'), 'الدفتر'); label(q('tab-audit'), 'التدقيق'); label(q('tab-settings'), 'الإعدادات');
   q('tab-add').querySelector('use').setAttribute('href', '#i-list');
-  const plus = el('button', 'n-add', ic('plus') + '<span>مصروف جديد</span>'); plus.type = 'button'; plus.setAttribute('aria-label', 'مصروف جديد');
+  const plus = el('button', 'n-add', ic('plus') + '<span>مصروف جديد</span>'); plus.type = 'button'; plus.setAttribute('aria-label', L('مصروف جديد','New expense'));
   const more = el('button', 'n-more', ic('grid') + '<span>المزيد</span>'); more.type = 'button';
   q('tab-dash').querySelector('use').setAttribute('href', '#i-wallet');
   nav.append(plus, more);
@@ -262,7 +266,7 @@
     let cat = pre.category || '';
     const cats = (state.budget.categories || []).filter(c => c.type !== 'save');
     modalOpen(`<form id="qaForm" class="qa" autocomplete="off"><h2>مصروف جديد</h2>
-      <label class="qa-amt" for="qaAmt"><input id="qaAmt" type="text" inputmode="numeric" placeholder="0" aria-label="المبلغ"><span>${esc((CURRENCIES[CURRENCY] || CURRENCIES.iqd).sym)}</span></label>
+      <label class="qa-amt" for="qaAmt"><input id="qaAmt" type="text" inputmode="numeric" placeholder="0" aria-label="المبلغ"><span>${esc((CURRENCIES[CURRENCY] || CURRENCIES.iqd).sym.replace('د.ع', L('د.ع','IQD')))}</span></label>
       <div class="qa-cats" role="group" aria-label="التصنيف">${cats.map((c,i) => `<button type="button" data-i="${i}" aria-pressed="${c.name === cat}" style="--note:${noteOf(c.name)}"><i>${gic(c.name)}</i>${esc(c.name)}</button>`).join('')}</div>
       <p class="qa-left" id="qaLeft" aria-live="polite"></p>
       <label for="qaDesc">التفاصيل</label><input id="qaDesc" type="text" placeholder="شنو اشتريت؟" value="${esc(pre.desc || '')}">
@@ -271,7 +275,7 @@
     const a = $('qaAmt'), hint = () => {
       const l = $('qaLeft'); if(!cat){ l.textContent = ''; return; }
       const left = catLeft(cat) - num(a.value);
-      l.className = 'qa-left' + (left < 0 ? ' bad' : ''); l.textContent = left < 0 ? `يتجاوز «${cat}» بـ${fmt(-left)}` : `يبقى بـ«${cat}» ${fmt(left)}`;
+      l.className = 'qa-left' + (left < 0 ? ' bad' : ''); l.textContent = left < 0 ? L(`يتجاوز «${cat}» بـ${fmt(-left)}`, `“${cat}” goes over by ${cash(-left)}`) : L(`يبقى بـ«${cat}» ${fmt(left)}`, `${cash(left)} left in “${cat}”`);
     };
     a.addEventListener('input', () => { const s = plainNum(a.value).replace(/[^\d.]/g, ''); const p = s.split('.'); a.value = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p.length > 1 ? '.' + p[1] : ''); hint(); });
     document.querySelectorAll('.qa-cats button').forEach(b => { b.onclick = () => { const n = cats[b.dataset.i].name; cat = cat === n ? '' : n; document.querySelectorAll('.qa-cats button').forEach(x => x.setAttribute('aria-pressed', cats[x.dataset.i].name === cat)); hint(); }; });
@@ -287,9 +291,9 @@
         if(guardAuth(res)) return;
         if(!res.ok) throw new Error(res.error || 'خطأ');
         modalClose(); sndSad(); try{ holmesReact('expense'); }catch(_){}
-        toast(res.pending ? 'انحفظ بالجهاز، ' + (res.error || 'بانتظار المزامنة') : 'انحفظ المصروف ✓', !!res.error);
+        toast(res.pending ? L('انحفظ بالجهاز، ','Saved on this device, ') + (res.error || L('بانتظار المزامنة','waiting to sync')) : 'انحفظ المصروف ✓', !!res.error);
         if(month === state.month) await loadMonth(month);
-      }catch(err){ toast('ما انحفظ، ومدخلاتك بعدها موجودة: ' + err.message, true); }
+      }catch(err){ toast(L('ما انحفظ، ومدخلاتك بعدها موجودة: ','Not saved; your entry is still here: ') + err.message, true); }
       finally{ busy = false; loading(false); }
     };
   }

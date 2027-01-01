@@ -127,6 +127,84 @@ const I18N_RULES = [
   [/^مقفل$/, ()=>'Locked']
 ];
 /* ============================================================
+   ترجمة شكل 2027 + نصوص قديمة چانت تبقى عربي بالوضع الإنكليزي
+   ============================================================ */
+Object.assign(I18N, {
+  'تخطَّ إلى المحتوى':'Skip to content','جيوبك':'Your pockets','الصرف الموزون':'Even pace','باقي':'Left','تجاوز':'Over','غطّيه من صندوق':'Cover from a fund','بلا مخصص':'No allocation',
+  'آخر الحركات':'Recent activity','كل الحركات':'All activity','وصل الهدف':'Goal reached','بلا هدف':'No goal','سحب أو إيداع':'Withdraw or deposit','إدارة الفواتير':'Manage bills','افتح الميزانية':'Open budget',
+  'ماكو مصاريف بهاي الفترة. سجّل أول مصروف من زر الإضافة.':'No expenses in this period yet. Log your first one with the add button.',
+  'ماكو صناديق بعد. ضيف أول صندوق من الميزانية.':'No funds yet. Add your first one from Budget.','ماكو فواتير هالشهر.':'No bills this month.','كلها مدفوعة':'All paid','هاي الفترة انتهت':'This period has ended',
+  'الرئيسية':'Home','الحركات':'Activity','الفواتير':'Bills','المطابقة':'Reconcile','الدفتر':'Ledger','التدقيق':'Audit','المزيد':'More','مصروف جديد':'New expense','سجّل المصروف':'Log expense',
+  'الفواتير الشهرية':'Monthly bills','عدّ فلوسك وقارنها':'Count and compare your cash','كل حساب وحركاته':'Every account, line by line','تأكد من الأرصدة':'Verify balances','الشكل والعائلة والنسخ':'Look, family, backups',
+  'اضغط لتعديل اسم الفترة وتواريخها':'Edit period name and dates','اختر الشهر':'Choose month','اضغط حتى تشوف مصاريف وسحوبات هذا التصنيف':'See this category\'s expenses and withdrawals','التنقّل الرئيسي':'Main navigation','شيرلوك هولمز':'Sherlock Holmes',
+  'انتظر تحميل الفترة':'Wait for the period to load','الفترة مقفلة. افتح فترة ثانية حتى تسجّل.':'This period is locked. Open another one to log expenses.','دخّل المبلغ':'Enter the amount','انحفظ المصروف ✓':'Expense saved ✓',
+  'المصروف ينحفظ فوراً ويظهر لحظياً عند كل أفراد العائلة، ويتسجل وياه منو دخّله. للسحب أو الإيداع بصندوق ادخار روح لقسم «الصناديق» فوق.':'Saved instantly and shown live to the whole family, with who entered it. To withdraw or deposit to a fund, use “Funds” above.',
+  'الرواتب':'Salaries','الشخص':'Person','المصدر':'Source','شهرياً':'Monthly','المخصص':'Allocation','إقفال الفترة وترحيل الباقي ✓':'Close period & carry over ✓','صندوق مرحّل — محمي':'Carried fund — protected','نقل من هذا التصنيف لغيره':'Move from this category to another',
+  'أي فلوس تجيك غير الراتب — سلفة، هدية، بيع غرض… تنضاف فوق مجموع الرواتب ويصير عندك رقم واحد توزّعه.':'Any money besides salary (loan, gift, something sold) is added to the salaries, so you have one total to allocate.',
+  'المبلغ الي تحطه = المبلغ الي تدّخره شهرياً. الصندوق يتراكم تلقائياً، والسحب منه من تبويب «مصروف ← الصناديق».':'The amount is what you save each month. The fund builds up on its own; withdraw from Activity → Funds.',
+  'خصّص مبلغ لكل تصنيف. زر ⇄ ينقل مبلغ من تصنيف لتصنيف ثاني بعد ما تحفظ.':'Allocate an amount to each category. After saving, ⇄ moves money between categories.',
+  'مثلاً: ادخار بيت':'e.g. House savings','مثلاً: أكل البيت':'e.g. Groceries','مثلاً: كهرباء / إيجار / نت':'e.g. Power / Rent / Internet','مثلاً: 10':'e.g. 10','اضغط للتعديل':'Tap to edit',
+  'اكتب فواتيرك المطلوبة هالشهر، وأشّر ✓ على اللي دفعته. الموقع يراقب إذا الباقي يكفّي للفواتير الباقية.':'List this month\'s bills and tick ✓ the paid ones. The app checks whether what\'s left covers the rest.',
+  'أرصدة الصناديق':'Fund balances','= المفروض بإيدك':'= Should be in hand',
+  'دفتر الأستاذ':'Ledger','تصدير الدفتر إكسل':'Export ledger to Excel','رصيد افتتاحي':'Opening balance','مجموع الدائن +':'Total credit +','مجموع المدين −':'Total debit −','الرصيد الختامي':'Closing balance',
+  'اختر حساباً — تصنيف مصروف، صندوق ادخار، أو فلوسك الفعلية — وشوف كل دائن ومدين عليه خلال الفترة، مرتّب بتاريخ العملية ووياه الرصيد بعد كل حركة.':'Pick an account (a category, a fund or your actual cash) to see every credit and debit in the period by date, with the running balance.',
+  '💵 الباقي للصرف — الرصيد الختامي هنا يعني:':'💵 Left to spend — the closing balance here means','فلوس فعلية بإيدك':'actual money in hand','البيان':'Description','دائن +':'Credit +','مدين −':'Debit −','افتتاح':'Opening',
+  'مرحّل من الفترة الماضية':'Carried from last period','باقي التصنيفات المرحّل':'Carried category balances','أول الفترة':'Period start','راتب الفترة':'Period salary','دخل':'Income','إيراد إضافي':'Extra income','ينحجز لصناديق الادخار أول الفترة':'Set aside for savings funds at period start','ادخار':'Saving','صرف':'Spending','سحب فقط':'Withdrawal only','المجاميع':'Totals',
+  'الحساب والعائلة':'Account & family','المظهر':'Appearance','تغيير الاسم يمشي على كل مصاريفك القديمة تلقائياً — ما يصير «شخص جديد».':'A new name applies to all your past expenses; it doesn\'t create a new person.',
+  'شخصية شيرلوك':'Sherlock\'s personality','ثيمات الألوان السابقة':'Earlier color themes','نوع الخط':'Font','غيّر الشكل':'Change style','الأصوات والموسيقى':'Sounds & music','التبويبات واللغة والعملة':'Tabs, language & currency',
+  '📖 أظهر تبويب «دفتر الأستاذ»':'📖 Show the “Ledger” tab','🌐 اللغة — English':'🌐 Language — English','حوّل للعربية':'Switch to Arabic','العملة':'Currency','تتطبّق على كل المبالغ بالتطبيق فوراً.':'Applies to every amount right away.','التقارير والنسخ الاحتياطي':'Reports & backups',
+  'يتطبّق على كل التطبيق فوراً وينحفظ بجهازك. بعض الخطوط تنزل من النت أول مرة تختارها.':'Applies across the app and is saved on this device. Some fonts download the first time you pick them.','يكبّر أو يصغّر كل نصوص التطبيق سوا — جرّب لين يريّح عينك.':'Scales all text in the app. Try until it feels comfortable.',
+  'تصدير إكسل — كل الأشهر':'Export Excel — all months','أعضاء العائلة':'Family members','تحديث القائمة':'Refresh list','تكدر تغيّر باسورد أي عضو بعائلتك (لو نسى باسورده) أو تشيله منها.':'You can reset a family member\'s password or remove them.','ملاحظة:':'Note:',
+  '🕵️ شيرلوك هولمز باللوحة (يمشي ويحقق وينصح)':'🕵️ Sherlock Holmes on the dashboard (walks, investigates, advises)','تحدد شلون يحچي ويّاك: نكت وسوالف، لو تحقيق مرح، لو محقق قلقان على فلوسك، لو متنمّر ما يرحم.':'Sets how he talks to you: jokes, playful detective, worried about your money, or merciless.',
+  'الإقفال يخلّي الشهر للعرض فقط (ما تكدر تعدّله بعدها)، ويرحّل باقي كل تصنيف وكل صندوق ادخار للشهر الجاي. التفريغ يمسح الرواتب والتصنيفات (المصاريف المسجلة تبقى).':'Closing makes the month view-only and carries every category and fund balance to the next one. Clearing removes salaries and categories (logged expenses stay).',
+  '. الحركات مرتبة بتاريخ العملية، وسطر «افتتاح» هو الرصيد الجاي من الفترة الماضية، وأسطر «أول الفترة» هي الرواتب والمخصصات (حركات حقيقية بس بلا يوم معيّن).':'. Entries are sorted by date. “Opening” is the balance from last period; “Period start” lines are salaries and allocations (real entries without a specific day).',
+  'لو إنت نسيت باسوردك، غيّره من لوحة Supabase ← Authentication ← Users.':'If you forget your own password, change it in Supabase → Authentication → Users.','🔎 شغّل تبويب «مدقق الأرصدة»':'🔎 Show the “Balance audit” tab',
+  'أداة أعطال: تفكّ كل رصيد لحركاته وتگلك وين الخلل. تظهر للمشرف بس، ومطفية افتراضياً — شغّلها وكت المشكلة بس، لأنها تبويب زايد بالشريط.':'Troubleshooting tool: breaks each balance into its entries to find the error. Admin only, off by default.',
+  'كلك يمين بأي مكان بالصفحة تفتحلك القائمة عند المؤشر. بحقول الكتابة والنص المحدّد تبقى قائمة المتصفح مثل ما هي، و':'Right-click anywhere to open the menu at the pointer. Text fields and selected text keep the browser menu, and','Shift + كلك يمين':'Shift + right-click','يرجّعلك قائمة المتصفح بأي مكان.':'brings the browser menu back anywhere.','عناصر قائمة الكلك اليمين':'Right-click menu items',
+  'بحر هادئ 🌊':'Calm sea 🌊','نيلي':'Indigo','دفء رملي 🏜️':'Warm sand 🏜️','غابة هادئة 🌿':'Quiet forest 🌿','رصاصي مودرن ⬛':'Modern grey ⬛','ريكويم 🧟':'Requiem 🧟','عنب بري 🍇':'Blueberry 🍇','نعناع بارد 🧊':'Cool mint 🧊','ورد شتوي 🌹':'Winter rose 🌹','زيتون ذهبي 🫒':'Golden olive 🫒'
+});
+I18N_RULES.unshift(
+  [/^مصاريف شهر ([٠-٩\d]+)$/, m => 'Month ' + m[1].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) + ' expenses'],
+  [/^(?:⚠️ )?«(.+)» وصل (\d+)% من ميزانيته — انتبه للباقي$/, m => `“${m[1]}” has used ${m[2]}% of its budget. Watch what's left`],
+  [/^(?:🚨 )?تحذير: «(.+)» تجاوز ميزانيته بـ(.+)$/, m => `Warning: “${m[1]}” is over budget by ${m[2]}`],
+  [/^(?:📉 )?صرفك آخر ٧ أيام أقل من الأسبوع اللي قبله بـ(\d+)% — أحسنت!$/, m => `You spent ${m[1]}% less in the last 7 days than the week before. Well done!`],
+  [/^(?:📈 )?صرفك آخر ٧ أيام أكثر من الأسبوع اللي قبله بـ(\d+)%$/, m => `You spent ${m[1]}% more in the last 7 days than the week before`],
+  [/^(?:🎉 )?القضية انحلت: صندوق «(.+)» حقق هدفه!$/, m => `Case closed: fund “${m[1]}” reached its goal!`],
+  [/^(?:🎯 )?صندوق «(.+)» وصل (\d+)% من هدفه — قربت!$/, m => `Fund “${m[1]}” is at ${m[2]}% of its goal. Almost there!`],
+  [/^(?:🏦 )?ودّعت (.+) بالصناديق هالشهر — عاشت إيدك$/, m => `You put ${m[1]} into funds this month. Nice work`],
+  [/^(?:⏳ )?عليك سلف من الصناديق (.+) — تنخصم من مخصصات تصنيفاتها بالفترة الجاية$/, m => `You owe funds ${m[1]}; it comes out of those categories next period`],
+  [/^(?:↩ )?انخصم (.+) من ميزانيتك سداداً لسلف الفترة الماضية من الصناديق$/, m => `${m[1]} was deducted from your budget to repay last period's fund advances`],
+  [/^(?:💡 )?باقي (\d+) يوم بالشهر وتكدر تصرف (.+) باليوم$/, m => `${m[1]} days left; you can spend ${m[2]} a day`],
+  [/^(?:😌 )?كلشي تحت السيطرة — التحقيق ما لگه شي مريب$/, () => 'All under control. The investigation found nothing suspicious'],
+  [/^باقي (\d+) يوم \(يوم (\d+)\)$/, m => `${m[1]} days left (day ${m[2]})`],
+  [/^يوم (\d+) من كل شهر$/, m => `Day ${m[1]} of each month`],
+  [/^يوم (\d+)$/, m => 'Day ' + m[1]],
+  [/^افتح حركات تصنيف (.+)$/, m => 'Open activity for ' + m[1]],
+  [/^غطّي التجاوز \((.+)\) من صندوق$/, m => `Cover the ${m[1]} overrun from a fund`],
+  [/^تعديل فاتورة (.+)$/, m => 'Edit bill ' + m[1]],
+  [/^تعديل: (.+)$/, m => 'Edit: ' + m[1]],
+  [/^نقل مبلغ من تصنيف (.+) لتصنيف ثاني$/, m => `Move money from ${m[1]} to another category`],
+  [/^حذف (.+)$/, m => 'Delete ' + m[1]],
+  [/^ثيم (.+)$/, m => 'Theme: ' + trString(m[1])],
+  [/^المصاريف (\d+)٪ والادخار (\d+)٪ من (.+)$/, m => `Spending ${m[1]}% and savings ${m[2]}% of ${m[3]}`],
+  [/^(مثبّتة من .+)$/, m => m[1].replace('مثبّتة من', 'Fixed since').replace('السحب من هذا التاريخ وبعده سلفة تنخصم من الفترة الجاية', 'withdrawals from that date on are advances deducted next period').replace('الراتب انضاف', 'Salary added').replace('آخر تعديل للميزانية', 'Budget last edited')],
+  [/^([\d,.]+ د\.ع · .+)$/, m => m[1].replace('د.ع', 'IQD')],
+  [/^بلا مبلغ · (.+)$/, m => 'No amount · ' + m[1]],
+  [/^زر سريع: (.+)$/, m => 'Quick button: ' + m[1]],
+  [/^ملخص فواتير (.+)$/, m => 'Bills summary ' + m[1]],
+  [/^فلوسك تكفّي الفواتير الباقية، ويظل عندك (.+)$/, m => `You can cover the remaining bills, with ${m[1]} to spare`],
+  [/^رصيدك بالنظام — (.+)$/, m => 'System balance — ' + m[1]],
+  [/^ناقص (.+)$/, m => 'Short ' + m[1]],
+  [/^(الفعلي .+)$/, m => m[1].replace('الفعلي', 'Actual').replace('مقابل النظام', 'vs system').replace('سجّلها', 'logged by')],
+  [/^📌 تاريخ التثبيت: (.+)$/, m => '📌 Fixed on: ' + m[1]],
+  [/^(🏦 رصيد مرحّل: .+)$/, m => m[1].replace('رصيد مرحّل', 'Carried balance').replace('محمي من الحذف — يتقفل من بطاقته باللوحة', 'protected; close it from its card').replace('سحب فقط منه', 'withdrawn')],
+  [/^(المتاح .+ = .+)$/, m => m[1].replace('المتاح', 'Available').replace('خصّصت', 'allocated').replace('مرحّل', 'carried').replace('سحب فقط من الصناديق', 'from funds').replace('(ما يرجع)', '(not repaid)')],
+  [/^سحب فقط من صندوق «(.+)»$/, m => `Withdrawal from fund “${m[1]}”`],
+  [/^حجم الخط \((\d+)٪\)$/, m => `Text size (${m[1]}%)`],
+  [/^تصدير إكسل — شهر (.+)$/, m => 'Export Excel — ' + m[1]],
+  [/^طباعة \/ حفظ PDF — شهر (.+)$/, m => 'Print / save PDF — ' + m[1]]
+);
+/* ============================================================
    فهرس احتياطي: نفس المفاتيح بلا رموز
    ------------------------------------------------------------
    أغلب مفاتيح القاموس چانت تحمل الإيموجي وياها («🧾 المصاريف»)
@@ -153,7 +231,9 @@ const I18N_BARE = (() => {
   return out;
 })();
 
-function trString(s){
+/* المبالغ داخل الجمل: رمز الدينار يتبدّل وياها */
+function trString(s){ const t = trBase(s); return t === s ? s : t.replace(/د\.ع/g, 'IQD'); }
+function trBase(s){
   if(I18N[s]) return I18N[s];
   if(I18N_BARE[s]) return I18N_BARE[s];
   for(const r of I18N_RULES){ const m = s.match(r[0]); if(m) return r[1](m); }
