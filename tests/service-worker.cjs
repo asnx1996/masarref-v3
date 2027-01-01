@@ -8,7 +8,7 @@ function setup(broken=false){
     self:{registration:{scope},location:{origin:'https://local.test'},clients:{claim:async()=>{}},
       addEventListener:(name,fn)=>events[name]=fn,skipWaiting(){}},
     caches:{open:async()=>{opens++;return {put:async(k,v)=>cache.set(k,v),match:async k=>cache.get(k)?.clone()};},
-      keys:async()=>['masareef-v68','masareef-v69','another-app'],delete:async k=>removed.push(k)},
+      keys:async()=>['masareef-v69','masareef-v70','another-app'],delete:async k=>removed.push(k)},
     fetch:async url=>{
       fetches++; const p=new URL(url).pathname.slice('/app/'.length);
       const bytes=broken&&p==='app.js'?Buffer.from('wrong version'):fs.readFileSync(path.join(root,p));
@@ -28,7 +28,7 @@ function setup(broken=false){
   const res=await good.event('fetch',{request:{url:'https://local.test/app/app.js',method:'GET',mode:'cors'}});
   assert.equal(await res.text(),fs.readFileSync(path.join(root,'app.js'),'utf8'));
   assert.equal(good.fetches,before);console.log('PASS active shell is immutable; no background network replacement');
-  await good.event('activate');assert.deepEqual(good.removed,['masareef-v68']);
+  await good.event('activate');assert.deepEqual(good.removed,['masareef-v69']);
   console.log('PASS unrelated caches are preserved');
   const tests=await good.event('fetch',{request:{url:'https://local.test/app/tests.html',method:'GET',mode:'navigate'}});
   assert.equal(tests,undefined);console.log('PASS unrelated navigation is not replaced by the app shell');

@@ -11,79 +11,14 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
    كل السماء (نهار/غروب/ليل + الفصول) بنفس العائلة اللونية.
    (هذا كله ألوان/بيانات عرض — ما يمسّ أي حساب أو استدعاء بيانات)
    ============================================================ */
-const DEFAULT_PAL = 'sage';
+const DEFAULT_PAL = 'plant';
 // ألوان الرسم البياني (الدونات) — تُضبط حسب الباليت الفعّال.
 // قِطَع الدونات لازم تتميّز عن بعضها قبل ما تتناسق ويّا الثيم: القوس اللوني
 // واسع (٣٠٠°) والإضاءة تتناوب، فأي قطعتين متجاورتين تفرقان بمحورين مو بواحد.
 let PALETTE = ['#2C8FB0','#748CF7','#6053BC','#CD7FC2','#A1367B','#E66A53','#A0491A','#BE9A07','#706900','#4EAC6C'];
 
+/* ثيمات التطبيق الثلاثة بـappearance.js. هذا الأساس بس حتى السماء عدها ألوان قبل ما يتحمّل */
 const PALETTES = {
-  sand: {
-    name:'دفء رملي 🏜️', primary:'#C0603F', amber:'#DE9A3A', green:'#3F9E7A', red:'#BF4257',
-    chart:['#C0603F','#BA8E06','#756600','#64B46C','#027A4D','#06A8B8','#02728A','#7199FF','#5656BE','#BE77BF'],
-    mtnDay:['#C79A72','#A9784F','#835A3B','#5E3E28'], mtnNight:['#4A3550','#3A283F','#2A1B2E','#1C1220'],
-    phases:[
-      'linear-gradient(160deg,#FCE7C8 0%,#F6C9A8 45%,#E9A6A0 100%)',
-      'linear-gradient(160deg,#F5DCB8 0%,#FBEAD2 55%,#FEF6EA 100%)',
-      'linear-gradient(160deg,#F3C889 0%,#F9E0B0 55%,#FEF3DC 100%)',
-      'linear-gradient(160deg,#EEB878 0%,#F2D2A0 55%,#F7E6CB 100%)',
-      'linear-gradient(160deg,#7A5E86 0%,#C57B6B 52%,#F0A968 100%)',
-      'linear-gradient(170deg,#241528 0%,#3A2438 55%,#4A3048 100%)'
-    ],
-    seasons:{
-      spring:'linear-gradient(160deg,#F5DCC6 0%,#FBEADD 55%,#FCEFEA 100%)',
-      summer:'linear-gradient(160deg,#F3C57D 0%,#F9DFA6 50%,#FEF3CE 100%)',
-      autumn:'linear-gradient(160deg,#F4CE93 0%,#E9A96B 50%,#C87E55 100%)',
-      winter:'linear-gradient(160deg,#DFCDBE 0%,#EFE2D5 55%,#FAF3EB 100%)',
-      night:'linear-gradient(160deg,#241528 0%,#3A2438 55%,#4A3048 100%)',
-      sunset:'linear-gradient(160deg,#F7B267 0%,#F0855C 48%,#B56B8E 100%)',
-      sea:'linear-gradient(160deg,#5FB6C0 0%,#9FD6CE 45%,#EEE0CC 100%)'
-    }
-  },
-  indigo: {
-    name:'هدوء بنفسجي 🌌', primary:'#5B6CE0', amber:'#E0A54E', green:'#35A79A', red:'#C0453E',
-    chart:['#5B6CE0','#C071D1','#993A8C','#E47B7C','#AF371E','#C18A03','#7A6401','#62B651','#017B40','#00AAB1'],
-    mtnDay:['#8A93C8','#6A73A8','#4E5684','#363C60'], mtnNight:['#2E3560','#232848','#191E38','#12152A'],
-    phases:[
-      'linear-gradient(160deg,#D9D2F0 0%,#E9CAD6 45%,#F0C2C0 100%)',
-      'linear-gradient(160deg,#CFD6F5 0%,#E2E6FA 55%,#F4F1FC 100%)',
-      'linear-gradient(160deg,#9FB2F0 0%,#C6D2F8 55%,#EAEFFE 100%)',
-      'linear-gradient(160deg,#A9AEE8 0%,#CFC9EC 55%,#EDE6F5 100%)',
-      'linear-gradient(160deg,#5B4E8E 0%,#9E6FA0 52%,#E7A6A6 100%)',
-      'linear-gradient(170deg,#12163A 0%,#1E2450 55%,#2E2F60 100%)'
-    ],
-    seasons:{
-      spring:'linear-gradient(160deg,#DCD6F2 0%,#E9DCEE 55%,#F5E4EC 100%)',
-      summer:'linear-gradient(160deg,#8FB6F0 0%,#BBD3F8 50%,#EAF0FE 100%)',
-      autumn:'linear-gradient(160deg,#C6A8D8 0%,#B98BB0 50%,#9E6E96 100%)',
-      winter:'linear-gradient(160deg,#C6D2E8 0%,#DFE6F4 55%,#F5F8FD 100%)',
-      night:'linear-gradient(160deg,#12163A 0%,#1E2450 55%,#2E2F60 100%)',
-      sunset:'linear-gradient(160deg,#6E5A9E 0%,#A66FA0 48%,#E7A6A6 100%)',
-      sea:'linear-gradient(160deg,#5B8FD8 0%,#8FB6E8 45%,#D8E4F5 100%)'
-    }
-  },
-  forest: {
-    name:'غابة هادئة 🌿', primary:'#4F8A6B', amber:'#CE9A4E', green:'#6FB047', red:'#C0453E',
-    chart:['#4F8A6B','#06A8B8','#03728A','#799BEF','#5756BE','#C76EC8','#95447E','#F27167','#AD3A02','#B88F1B'],
-    mtnDay:['#8FAE7A','#6C8E5A','#4E6E40','#36502E'], mtnNight:['#2E4A3E','#233A30','#193028','#12201A'],
-    phases:[
-      'linear-gradient(160deg,#E7E3C4 0%,#DCD0A8 45%,#CDBE92 100%)',
-      'linear-gradient(160deg,#D9E4C6 0%,#EAF0D8 55%,#F6F9EC 100%)',
-      'linear-gradient(160deg,#AECF9E 0%,#D0E4BE 55%,#EDF5DE 100%)',
-      'linear-gradient(160deg,#A8C892 0%,#CDD9A8 55%,#EBEAC8 100%)',
-      'linear-gradient(160deg,#3E6E72 0%,#7FA47F 52%,#E4D3A0 100%)',
-      'linear-gradient(170deg,#132420 0%,#1E3830 55%,#2A463A 100%)'
-    ],
-    seasons:{
-      spring:'linear-gradient(160deg,#DCEFC6 0%,#EAF3DA 55%,#F1F6E4 100%)',
-      summer:'linear-gradient(160deg,#8FCF9E 0%,#C6E4B6 50%,#EEF6CE 100%)',
-      autumn:'linear-gradient(160deg,#C9C079 0%,#A99A44 50%,#7E7A2E 100%)',
-      winter:'linear-gradient(160deg,#CDD9C6 0%,#E2ECD9 55%,#F4F8EE 100%)',
-      night:'linear-gradient(160deg,#132420 0%,#1E3830 55%,#2A463A 100%)',
-      sunset:'linear-gradient(160deg,#3E6E72 0%,#7FA47F 48%,#D9C88A 100%)',
-      sea:'linear-gradient(160deg,#4FA5A0 0%,#8FCEC0 45%,#DFF0DC 100%)'
-    }
-  },
   ocean: {
     name:'بحر هادئ 🌊', primary:'#2C8FB0', amber:'#E0A24E', green:'#2FA98A', red:'#C0453E',
     chart:['#2C8FB0','#748CF7','#6053BC','#CD7FC2','#A1367B','#E66A53','#A0491A','#BE9A07','#706900','#4EAC6C'],
@@ -105,53 +40,8 @@ const PALETTES = {
       sunset:'linear-gradient(160deg,#3E5E86 0%,#6E8AA8 48%,#E0A878 100%)',
       sea:'linear-gradient(160deg,#2C9FC0 0%,#7FCEDE 45%,#D8F0F0 100%)'
     }
-  },
-  charcoal: {
-    name:'رصاصي مودرن ⬛', primary:'#3E4247', amber:'#B8946A', green:'#5F8A6E', red:'#C0453E',
-    chart:['#5F6469','#A77AE7','#8643A5','#DF7A9A','#AE324A','#D87A00','#8A5B00','#90AC1C','#407701','#06AD99'],
-    mtnDay:['#9A9EA4','#7E838A','#62676E','#484D54'], mtnNight:['#2E3238','#24282E','#1A1E24','#12151A'],
-    phases:[
-      'linear-gradient(160deg,#D2D0CC 0%,#C8BFB6 45%,#B8ACA0 100%)',
-      'linear-gradient(160deg,#CDD1D6 0%,#E2E4E7 55%,#F2F3F5 100%)',
-      'linear-gradient(160deg,#C7CBD0 0%,#DDE0E4 55%,#EEF0F2 100%)',
-      'linear-gradient(160deg,#B8BCC2 0%,#D0D3D7 55%,#E6E4E0 100%)',
-      'linear-gradient(160deg,#6E7378 0%,#9BA0A6 52%,#C9AD8E 100%)',
-      'linear-gradient(170deg,#16181C 0%,#24272C 55%,#33373D 100%)'
-    ],
-    seasons:{
-      spring:'linear-gradient(160deg,#D6D4D0 0%,#E4E2DE 55%,#F2F1EE 100%)',
-      summer:'linear-gradient(160deg,#C7CBD0 0%,#DDE0E4 55%,#F0F1F3 100%)',
-      autumn:'linear-gradient(160deg,#B8ADA0 0%,#A69684 50%,#8C7C68 100%)',
-      winter:'linear-gradient(160deg,#CDD2D8 0%,#E4E7EB 55%,#F6F8FA 100%)',
-      night:'linear-gradient(160deg,#16181C 0%,#24272C 55%,#33373D 100%)',
-      sunset:'linear-gradient(160deg,#5A5E64 0%,#8A8F96 48%,#C9AD8E 100%)',
-      sea:'linear-gradient(160deg,#8FA0A6 0%,#B8C2C6 45%,#DCE2E2 100%)'
-    }
-  },
-  requiem: {
-    name:'ريكويم 🧟', primary:'#9E1B1B', amber:'#A8822E', green:'#5C7A32', red:'#BB426D',
-    chart:['#AE2D29','#C88600','#806101','#7CB059','#007C2A','#04ABAA','#007480','#50A0FF','#3D5DC0','#B27CCD'],
-    mtnDay:['#5A4340','#43302E','#2E1F1E','#1C1212'], mtnNight:['#2A1416','#1C0E10','#120809','#0A0506'],
-    phases:[
-      'linear-gradient(160deg,#3A2422 0%,#5E2E28 45%,#7E4438 100%)',
-      'linear-gradient(160deg,#5A4A46 0%,#75605A 55%,#907870 100%)',
-      'linear-gradient(160deg,#6B5C56 0%,#8A6E60 55%,#A88C78 100%)',
-      'linear-gradient(160deg,#4E3A36 0%,#6E524A 55%,#8E6C5E 100%)',
-      'linear-gradient(160deg,#2A1416 0%,#6E1F1C 52%,#A84428 100%)',
-      'linear-gradient(170deg,#0A0708 0%,#1C0E10 55%,#331416 100%)'
-    ],
-    seasons:{
-      spring:'linear-gradient(160deg,#4A2E2C 0%,#6E3A32 55%,#8E5648 100%)',
-      summer:'linear-gradient(160deg,#5A4A46 0%,#7A5E52 55%,#9E7A64 100%)',
-      autumn:'linear-gradient(160deg,#4E2A24 0%,#7A3A28 50%,#A0562E 100%)',
-      winter:'linear-gradient(160deg,#3A3236 0%,#544A4E 55%,#726468 100%)',
-      night:'linear-gradient(160deg,#0A0708 0%,#1C0E10 55%,#331416 100%)',
-      sunset:'linear-gradient(160deg,#2A1416 0%,#6E1F1C 52%,#A84428 100%)',
-      sea:'linear-gradient(160deg,#26343A 0%,#40524E 45%,#6E5A48 100%)'
-    }
   }
 };
-const PALETTE_ORDER = ['ocean','indigo','sand','forest','charcoal','requiem'];
 
 // هندسة الأوقات (مواقع الشمس/القمر) — مشتركة، الألوان تجي من الباليت
 const PHASE_GEOM = [
@@ -410,17 +300,6 @@ function makePal(name, primary, amber, green, red){
   };
 }
 
-/* الباليتات الجديدة — صبغات ما چانت موجودة: أرجواني، نعناعي،
-   وردي، وزيتوني. كل وحدة سطر واحد لأن الباقي ينشتق. */
-PALETTES.berry = makePal('عنب بري 🍇',   '#933E86', '#C08A2E', '#3E9E7A', '#C0453E');
-PALETTES.mint  = makePal('نعناع بارد 🧊', '#0E9280', '#C8942E', '#4EA84E', '#C0453E');
-PALETTES.rose  = makePal('ورد شتوي 🌹',   '#C2456B', '#C8912E', '#3E9E7A', '#B8383C');
-PALETTES.olive = makePal('زيتون ذهبي 🫒', '#7E8A1E', '#C87A2E', '#3E9E7A', '#C0453E');
-PALETTE_ORDER.push('berry', 'mint', 'rose', 'olive');
-PALETTES.pearl = makePal('اللؤلؤي', '#075665', '#B47725', '#287A57', '#B43D40');
-PALETTES.midnight = makePal('منتصف الليل', '#326DC7', '#B47725', '#287A57', '#B43D40');
-PALETTES.sage = makePal('المريمي', '#365E45', '#B47725', '#287A57', '#B43D40');
-
 /* والخلفيات الثلاث الجديدة تنضاف للباليتات المكتوبة بالإيد هم —
    ما ننسخهن يدوي، نشتقهن من لون كل باليت بنفس الوصف */
 ['dawn', 'rain', 'aurora'].forEach(k => {
@@ -477,12 +356,6 @@ function curPaletteId(){
   return PALETTES[id] ? id : DEFAULT_PAL;
 }
 function loadPalette(){ applyPalette(curPaletteId(), false); }
-window.pickPalette = (id) => {
-  applyPalette(id);
-  try{ renderSettings(); }catch(_){}
-  toast('انتغيّر الثيم ✓ 🎨');
-};
-
 /* ---------- العملة (نص عرض فقط) ---------- */
 function updateCurrencyLabels(){
   const c = CURRENCIES[CURRENCY] || CURRENCIES.iqd;
@@ -3203,13 +3076,6 @@ function rgbEq(a,b){
 /* ---------- تبويب الإعدادات (كل إعدادات الموقع بمكان واحد) ---------- */
 function renderSettings(){
   const curPal = curPaletteId();
-  const palCards = PALETTE_ORDER.map(id => {
-    const p = PALETTES[id];
-    return `<div class="pal ${id===curPal?'sel':''}" onclick="pickPalette('${id}')" tabindex="0" role="button" aria-pressed="${id===curPal}" aria-label="ثيم ${p.name}" title="${p.name}">
-      <span class="pal-sky" style="background:${p.seasons.sunset}"></span>
-      <span class="pal-info"><span class="pal-name">${p.name}</span>
-      <span class="pal-dots"><i style="background:${p.primary}"></i><i style="background:${p.amber}"></i><i style="background:${p.green}"></i></span></span></div>`;
-  }).join('');
   const clockName = CLOCK_SKINS[clockIdx % CLOCK_SKINS.length].name;
 
   /* أقسام مطوية — نحفظ اللي كان مفتوح قبل إعادة الرسم */
@@ -3287,9 +3153,6 @@ function renderSettings(){
         <option value="mean">متنمّرة — يعايرك بفلوسك 😈</option>
       </select>
       <div class="hint" style="margin-top:4px">تحدد شلون يحچي ويّاك: نكت وسوالف، لو تحقيق مرح، لو محقق قلقان على فلوسك، لو متنمّر ما يرحم.</div>
-      <details class="legacy-palettes"><summary>ثيمات الألوان السابقة</summary>
-      <div class="pal-grid">${palCards}</div>
-      </details>
       <div id="landscapeControls" ${typeof currentBackground === 'function' && currentBackground() !== 'landscape'?'hidden':''}>
       <label style="margin-top:12px">🌤 ثيم الخلفية (الفصول)</label>
       <select id="seasonSel">

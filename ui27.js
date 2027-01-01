@@ -7,20 +7,19 @@
    تنحمّل بعد appearance.js وقبل boot.js.
    ============================================================ */
 (function(){
-  /* ---------- الثيمين الجديدين + الخط ---------- */
-  Object.assign(APPEARANCE_THEMES, {
-    pocky:      { name:'بوكي ٢٠٢٧', en:'Pocky 2027', note:'أبيض هادي ولمسة خضرا', noteEn:'Calm white, a touch of green', background:'solid', accent:'#2A7563' },
-    pockynight: { name:'بوكي ليلي', en:'Pocky night', note:'نفس الهدوء بالليل', noteEn:'The same calm after dark', background:'solid', accent:'#2F7F6C', dark:true }
-  });
-  ['pocky','pockynight'].forEach(id => {
-    PALETTES[id] = makePal(APPEARANCE_THEMES[id].name, APPEARANCE_THEMES[id].accent, '#E0A03A', '#1F8A5B', '#D2453D');
-  });
+  /* ---------- الخط والثيم ---------- */
   FONTS.alexandria = { name:'الإسكندرية', stack:"'Alexandria','Rubik'", url:'' };
   /* مرة وحدة بكل جهاز: ننقل للشكل الجديد. بعدها أي ثيم يختاره المستخدم يبقى مثل ما هو */
   if(LS.get('mas_ui27') !== '1'){
-    LS.set('mas_palette', document.body.classList.contains('dark') ? 'pockynight' : 'pocky');
+    LS.set('mas_palette', document.body.classList.contains('dark') ? 'wallet' : 'plant');
     LS.set('mas_font', 'alexandria');
     LS.set('mas_ui27', '1');
+  }
+
+  /* الثيمات القديمة انحذفت: اللي چان على ثيم داكن يروح للمحفظة، والباقي للنبتة */
+  const _old = LS.get('mas_palette');
+  if(!Object.hasOwn(APPEARANCE_THEMES, _old)){
+    LS.set('mas_palette', /^(pockynight|midnight|graphite|plum|evergreen|mocha|deepsea|ember|azure|nebula)$/.test(_old) || (document.body.classList.contains('dark') && _old !== 'pocky') ? 'wallet' : 'plant');
   }
 
   /* الشكل الهادي: مرة وحدة بكل جهاز نطفي الخلفيات المرسومة وهالة المؤشر وشيرلوك.
@@ -72,7 +71,11 @@
   const SUN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
   const MOON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.500 8.500 0 0 1 9.700 4a8.500 8.500 0 1 0 10.300 10.300z"/></svg>';
   const paintTog = () => { const d = document.body.classList.contains('dark'); tog.innerHTML = d ? SUN : MOON; tog.setAttribute('aria-label', d ? L('الوضع الفاتح','Light mode') : L('الوضع الليلي','Night mode')); };
-  tog.onclick = () => { applyPalette(document.body.classList.contains('dark') ? 'pocky' : 'pockynight'); paintTog(); if($('tab-settings').classList.contains('active')) renderSettings(); };
+  /* الزر يبدّل بين المحفظة (ليلي) وآخر ثيم فاتح اختاره */
+  tog.onclick = () => {
+    const now = curPaletteId(), dark = !!APPEARANCE_THEMES[now]?.dark;
+    if(!dark) LS.set('mas_day', now);
+    applyPalette(dark ? (LS.get('mas_day') === 'sun' ? 'sun' : 'plant') : 'wallet'); paintTog(); if($('tab-settings').classList.contains('active')) renderSettings(); };
   /* ---------- الشروحات: تشتغل وتنطفي من «؟» أو من الإعدادات ---------- */
   let tips = LS.get('mas_tips') === 'on';
   const tipBtn = el('button', 'h-btn', '؟'); tipBtn.type = 'button'; tipBtn.id = 'btnTips';

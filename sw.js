@@ -1,12 +1,12 @@
 /* Immutable verified app shell. Bump CACHE and run node tools/build-shell.cjs
    whenever a shell file changes. The waiting worker still needs user activation. */
-const CACHE = 'masareef-v69';
+const CACHE = 'masareef-v70';
 // SHELL_MANIFEST_START
 const SHELL_DIGESTS = {
   "./a11y.js": "3fceeec7e3bf7bdd087ce1b405ac40195657a6f3b348608e9002a9eefb7761da",
-  "./app.js": "d3f44c11d215efef3e700dd1c2976e56753c178a79a5926bfcffbed5a7388c87",
-  "./appearance.css": "7f5b33307973169ded8bffa86ff72bbd22eceeeacde6bd174af426b926014c02",
-  "./appearance.js": "fda4d419b36805fea3d62f02f540f9a7aaaec2d40c5ded44798f29aee8bdc345",
+  "./app.js": "a1295ad81747dd71aea8db330115c72686217dc6b88dc3f64d87a150a09fa49e",
+  "./appearance.css": "2e2457f0bce44537e6352f378908bd4ba5628df0d468723fe6c7e828d0a06b27",
+  "./appearance.js": "a130b5f79b6e41f992b85728514f7b13e3bbc0b83e07f7566c7cda851cb6a080",
   "./apple-touch-icon.png": "ecb930384ea8e2be1cd16b9232e263da2a56325ac8e2f845a9e85b5e3dc18f86",
   "./books.js": "c08313111f8a7cd68790b3afc7cf1995db9ac7ee8c27360ecf1d16f242fdfe8a",
   "./boot.js": "a5aa2870c7759eb1570793cdee7ff6844e322bab5cab40e3a4a88a4cc192c6e9",
@@ -70,8 +70,8 @@ const SHELL_DIGESTS = {
   "./logo.svg": "7cd08b3f2105d4f00ddca5c2b070bb491593dbcd718a748bfe5ea917aaaa5cca",
   "./manifest.json": "259f3b5fbfc2903ec20ff8228fd667fc4847445a2e464e7a67a75332d8c26397",
   "./styles.css": "153a1cc625a2a9a9d071229c50932d548940ad28afc14a269cccf581260f09e8",
-  "./ui27.css": "aaaeb225efa53a63933a5717d74dbbfe64a4ffebfdb633ca3cc6af1a515101a9",
-  "./ui27.js": "63d4e33b0ec34af5c9aca0f43aa5d6cf593116dd396887a0c6c9b3f01a164e8a",
+  "./ui27.css": "0b264ef60a32f0810fe15e9eeb75db1ba78dee00b2fcbefa8a99c5ad5d6cc442",
+  "./ui27.js": "7e68b3d467344adfa9f8568c42dcc22f4a553e8243b5c755c821e2f01771231a",
   "./vendor/supabase-2.58.0.min.js": "6ecf0894c8d89aee0656713e2e4305a9a1aea6519ae0659cbadaccf4b9e3d931",
   "./voice.js": "6901119cffe245b966a902aa94ff1a8bb32bd27a86b638a7da6ce79f41f1a905"
 };

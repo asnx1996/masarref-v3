@@ -1,31 +1,15 @@
 /* Appearance preferences are local to this device, independent of account data. */
+/* ثلاث ثيمات بس، كل وحدة ٦٠/٣٠/١٠: خلفية، لون ثانوي (النص والملخص)، ولون الأزرار.
+   الدرجات نفسها بـui27.css (بلوك «الثيمات الثلاث»). */
 const APPEARANCE_THEMES = {
-  pearl: { name:'اللؤلؤي', en:'Pearl', note:'عاجي هادئ ولمسة بترولية', noteEn:'Warm ivory, deep teal', background:'glow' },
-  midnight: { name:'منتصف الليل', en:'Midnight', note:'كحلي عميق وإضاءة زرقاء', noteEn:'Deep navy, soft blue', background:'glow', dark:true },
-  sage: { name:'المريمي', en:'Sage', note:'أخضر ناعم وبطاقات كريمية', noteEn:'Soft sage, warm cream', background:'curves' },
-  lavender: { name:'لافندر', en:'Lavender', note:'بنفسجي هادئ وبياض لؤلؤي', noteEn:'Soft violet, pearl white', background:'mesh', accent:'#695195' },
-  blush: { name:'ورد بودري', en:'Blush', note:'وردي مطفي ولمسة توتية', noteEn:'Powder pink, berry accents', background:'glow', accent:'#954D69' },
-  clay: { name:'طين دافئ', en:'Terracotta', note:'كريمي دافئ وطين محروق', noteEn:'Warm cream, terracotta', background:'linen', accent:'#96553A' },
-  lagoon: { name:'فيروز', en:'Lagoon', note:'فيروزي منعش وأبيض بارد', noteEn:'Fresh turquoise, cool white', background:'mesh', accent:'#166878' },
-  graphite: { name:'جرافيت', en:'Graphite', note:'فحمي ناعم وفضي هادئ', noteEn:'Soft charcoal, quiet silver', background:'dots', accent:'#586477', dark:true },
-  plum: { name:'برقوق ليلي', en:'Plum', note:'بنفسجي عميق ولمسة موف', noteEn:'Deep plum, muted mauve', background:'glow', accent:'#895A9D', dark:true },
-  evergreen: { name:'زمرد', en:'Emerald', note:'أخضر غامق ولمسة نعناعية', noteEn:'Forest depths, mint accents', background:'curves', accent:'#287761', dark:true },
-  mocha: { name:'موكا', en:'Mocha', note:'قهوة داكنة وكراميل دافئ', noteEn:'Dark coffee, warm caramel', background:'linen', accent:'#926448', dark:true },
-  deepsea: { name:'أعماق البحر', en:'Deep sea', note:'بترولي غامق وفيروز مضيء', noteEn:'Deep petrol, luminous teal', background:'mesh', accent:'#267481', dark:true },
-  /* --- العائلة المتشبّعة: نفس عجلة الصبغات، بس بتشبّع ضِعف الأوائل --- */
-  indigo: { name:'نيلي', en:'Indigo', note:'نيلي كهربائي وأسطح ثلجية', noteEn:'Electric indigo, icy surfaces', background:'mesh', accent:'#4338CA' },
-  orchid: { name:'أوركيد', en:'Orchid', note:'فوشي جريء ولمسة مشمشية', noteEn:'Bold fuchsia, apricot accents', background:'glow', accent:'#BE185D' },
-  jade:   { name:'يشم', en:'Jade', note:'زمردي منعش وأخضر نعناعي', noteEn:'Crisp emerald, mint highlights', background:'curves', accent:'#00875C' },
-  ember:  { name:'جمرة', en:'Ember', note:'برتقالي متوهّج على فحم دافئ', noteEn:'Glowing orange on warm char', background:'glow', accent:'#D9541A', dark:true },
-  azure:  { name:'لازورد', en:'Azure', note:'سماوي كهربائي وأعماق حبرية', noteEn:'Electric cyan, inky depths', background:'mesh', accent:'#0093BE', dark:true },
-  nebula: { name:'سديم', en:'Nebula', note:'بنفسجي متوهّج ووردي مجرّي', noteEn:'Glowing violet, galactic pink', background:'glow', accent:'#9333EA', dark:true }
+  plant:  { name:'نبتة', en:'Plant', note:'كريمي، أسود، وأخضر غامق', noteEn:'Cream, black, deep green', background:'solid', accent:'#0D3721', chart:['#0D3721','#181818','#5E7A6A','#8C8C82','#A9B8AC'] },
+  sun:    { name:'برتقالي', en:'Orange', note:'أبيض، أسود، وبرتقالي', noteEn:'White, black, orange', background:'solid', accent:'#F39A34', chart:['#F39A34','#0C0C0C','#8A8A8A','#F8C78D','#C4C4C4'] },
+  wallet: { name:'محفظة', en:'Wallet', note:'كحلي، أبيض، وبنفسجي', noteEn:'Navy, white, purple', background:'solid', accent:'#4A39A3', chart:['#FFFFFF','#8F80DE','#C9C3F0','#6A59C8','#A9A7D6'], dark:true }
 };
-// Register the extra palettes before boot loads the saved preference.
 Object.entries(APPEARANCE_THEMES).forEach(([id,t]) => {
-  if(t.accent) PALETTES[id] = makePal(t.name, t.accent, '#B47725', '#287A57', '#B43D40');
+  PALETTES[id] = Object.assign(makePal(t.name, t.accent, '#B47725', '#287A57', '#C23B36'), { chart: t.chart });
 });
 const isModernAppearance = id => Object.hasOwn(APPEARANCE_THEMES, id);
-let appearanceFilter = 'all';
 const APPEARANCE_BACKGROUNDS = {
   solid: ['سادة', 'Solid'], glow: ['إضاءة ناعمة', 'Soft glow'],
   curves: ['انحناءات', 'Curves'], mesh: ['تدرّج حريري', 'Silk gradient'],
@@ -66,11 +50,8 @@ function appearanceSettings(){
     <div class="appearance-heading"><div><h3 id="appearanceTitle">${appearanceText('خلّيه على ذوقك', 'Make it yours')}</h3>
     <p>${appearanceText('اختار الثيم، وغيّر الخلفية مثل ما تحب.', 'Choose a theme, then make the background your own.')}</p></div>
     <span class="appearance-local">${appearanceText('ينحفظ تلقائياً', 'Saved automatically')}</span></div>
-    <div class="theme-toolbar"><div class="theme-filters" role="group" aria-label="${appearanceText('عرض الثيمات','Filter themes')}">
-      ${[['all','الكل','All'],['light','فاتحة','Light'],['dark','داكنة','Dark']].map(([id,ar,en]) => `<button type="button" data-theme-filter="${id}" aria-pressed="${appearanceFilter===id}">${appearanceText(ar,en)}</button>`).join('')}
-    </div><span class="theme-count">${(n => appearanceText(`${toArDigits(n)} ثيم متناسق`, `${n} curated themes`))(Object.keys(APPEARANCE_THEMES).length)}</span></div>
     <div class="theme-choices" role="group" aria-label="${appearanceText('الثيم', 'Theme')}">
-    ${Object.entries(APPEARANCE_THEMES).map(([id,t]) => `<button type="button" class="theme-choice" data-theme-choice="${id}" data-theme-mode="${t.dark?'dark':'light'}" ${appearanceFilter!=='all'&&appearanceFilter!==(t.dark?'dark':'light')?'hidden':''} aria-pressed="${theme===id}">
+    ${Object.entries(APPEARANCE_THEMES).map(([id,t]) => `<button type="button" class="theme-choice" data-theme-choice="${id}" aria-pressed="${theme===id}">
       <span class="theme-preview preview-${id}" aria-hidden="true"><span class="preview-top"><i></i><i></i></span><span class="preview-balance"><i></i><b>850,000</b></span><span class="preview-rows"><i></i><i></i><i></i></span><span class="preview-action"></span></span>
       <span class="theme-label"><b>${appearanceText(t.name,t.en)}</b><span class="theme-check" aria-hidden="true">${ic('check')}</span></span>
       <span class="theme-description">${appearanceText(t.note,t.noteEn)}</span></button>`).join('')}
@@ -92,16 +73,8 @@ function refreshAppearanceControls(){
   if($('landscapeControls')) $('landscapeControls').hidden = background !== 'landscape';
   if($('backgroundStrengthControl')) $('backgroundStrengthControl').hidden = ['solid','landscape'].includes(background);
   if($('legacyDarkControl')) $('legacyDarkControl').hidden = !!APPEARANCE_THEMES[theme];
-  document.querySelectorAll('.pal.sel').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed','false'); });
 }
 function bindAppearanceSettings(){
-  document.querySelectorAll('[data-theme-filter]').forEach(button => {
-    button.onclick = () => {
-      appearanceFilter = button.dataset.themeFilter;
-      document.querySelectorAll('[data-theme-filter]').forEach(b => b.setAttribute('aria-pressed', b === button));
-      document.querySelectorAll('[data-theme-choice]').forEach(b => { b.hidden = appearanceFilter !== 'all' && b.dataset.themeMode !== appearanceFilter; });
-    };
-  });
   document.querySelectorAll('[data-theme-choice]').forEach(button => {
     button.onclick = () => {
       // Keep the settings DOM and keyboard focus intact when applying colors.

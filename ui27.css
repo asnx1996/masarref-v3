@@ -2,30 +2,49 @@
    ui27.css — واجهة 2027: «الجيوب»
    ------------------------------------------------------------
    تجي بعد styles.css و appearance.css وتشتغل بس ويّا body.ui27.
-   قاعدة الألوان 60/30/10:
-     60  الخلفية والبطاقات (--bg / --card) — محايدة
-     30  السطح الهادي (--soft): الملخص، الأيقونات، المحدّد
-     10  لون الثيم (--primary): زر الإضافة، الحفظ، الأشرطة
-   الأصفر والأحمر للتنبيه بس، مو زينة.
+   قاعدة الألوان 60/30/10 — ثلاث ثيمات بس:
+     60  الخلفية (--bg) والبطاقات (--card)
+     30  النص (--ink) وبطاقة الملخص (--hero)
+     10  الأزرار والمحدّد (--primary)، والنص فوقه --on
+   اللون الوحيد خارجها هو الأحمر، للتنبيه والتجاوز والحذف بس.
    ============================================================ */
-body[data-appearance="pocky"],.preview-pocky{
-  --bg:#F4F6F3;--bg-2:#F4F6F3;--card:#FFFFFF;--ink:#1D2925;--muted:#5D6B65;
-  --line:#E4E9E5;--line-strong:#BAC6C0;--surface-sunken:#F4F6F3;--input-bg:#FFFFFF;--placeholder:#75827C;
-  --ambient-color:#B9D2C8;--ambient-secondary:#DCE5DF;--preview-accent:#2A7563;--preview-bg:#F4F6F3;--preview-card:#FFFFFF;
+/* ---------- الثيمات الثلاث ---------- */
+body.ui27[data-appearance="plant"],.preview-plant{
+  --bg:#E5E5DB;--bg-2:#E5E5DB;--card:#F4F4EE;--ink:#181818;--muted:#55564E;
+  --line:#DCDCD1;--line-strong:#A6A799;--surface-sunken:#E9E9E0;--input-bg:#FAFAF6;--placeholder:#6E6F66;
+  --primary:#0D3721;--on:#FFFFFF;--primary-text:#0D3721;--primary-soft:#DDE2D8;--soft:#D9DCCF;--fill:#0D3721;
+  --hero:#181818;--hero-ink:#FFFFFF;--hero-dim:#BDBDB4;--hero-pop:#E5E5DB;--ambient-color:#0D3721;--ambient-secondary:#8C8C82;
 }
-body[data-appearance="pockynight"],.preview-pockynight{
-  --bg:#121715;--bg-2:#121715;--card:#1A211E;--ink:#E2E9E5;--muted:#9FAEA7;
-  --line:#28322E;--line-strong:#46554F;--surface-sunken:#151B19;--input-bg:#151B19;--placeholder:#8A9993;
-  --ambient-color:#2B4D44;--ambient-secondary:#26332E;--primary-soft:#25332E;--preview-accent:#86C9B7;--preview-bg:#121715;--preview-card:#1A211E;
+body.ui27[data-appearance="sun"],.preview-sun{
+  --bg:#F5F5F5;--bg-2:#F5F5F5;--card:#FFFFFF;--ink:#0C0C0C;--muted:#5A5A5A;
+  --line:#EAEAEA;--line-strong:#ABABAB;--surface-sunken:#F5F5F5;--input-bg:#FFFFFF;--placeholder:#707070;
+  --primary:#F39A34;--on:#0C0C0C;--primary-text:#0C0C0C;--primary-soft:#FDEBD6;--soft:#F1F1F1;--fill:#F39A34;
+  --hero:#0C0C0C;--hero-ink:#FFFFFF;--hero-dim:#B9B9B9;--hero-pop:#F39A34;--ambient-color:#F39A34;--ambient-secondary:#ABABAB;
+}
+body.ui27[data-appearance="wallet"],.preview-wallet{
+  --bg:#1A1953;--bg-2:#1A1953;--card:#25236A;--ink:#FFFFFF;--muted:#BDBBE4;
+  --line:#343280;--line-strong:#7472BE;--surface-sunken:#1F1D5E;--input-bg:#1A1953;--placeholder:#A3A1D2;
+  --primary:#4A39A3;--on:#FFFFFF;--primary-text:#FFFFFF;--primary-soft:#4A39A3;--soft:#343180;--fill:#FFFFFF;
+  --hero:#4A39A3;--hero-ink:#FFFFFF;--hero-dim:#D3CDF3;--hero-pop:#FFFFFF;--ambient-color:#4A39A3;--ambient-secondary:#7472BE;
+}
+/* ماكو أصفر ولا أخضر ثاني: هاي الأدوار تاخذ ألوان الثيم نفسه */
+body.ui27[data-appearance]{
+  --amber:var(--primary);--amber-text:var(--ink);--amber-soft:var(--soft);
+  --green:var(--primary);--green-text:var(--primary-text);--green-soft:var(--soft);
+  --red-soft:color-mix(in oklab,var(--red) 16%,var(--card));
+}
+/* جوّا بطاقة الملخص كل شي يقرا على لونها */
+.ui27 :is(.hero,.bmeter){
+  --ink:var(--hero-ink);--muted:var(--hero-dim);--accent:var(--hero-pop);--card:var(--hero);--fill:var(--hero-pop);
+  --soft:color-mix(in oklab,var(--hero-ink) 18%,var(--hero));--red-text:#FFC2B8;
 }
 body.ui27{
-  --soft:color-mix(in oklab,var(--primary) 11%,var(--card));--accent:var(--primary-text);
-  --radius:22px;--radius-sm:16px;--shadow:none;--shadow-lg:0 18px 50px rgba(10,24,20,.18);
+  --accent:var(--primary-text);
+  --radius:22px;--radius-sm:16px;--shadow:none;--shadow-lg:0 18px 50px rgba(0,0,0,.18);
   --grad-card:var(--card);--grad-primary:var(--primary);
   --num:'Alexandria','Rubik',sans-serif;
   letter-spacing:0;padding-bottom:calc(112px + env(safe-area-inset-bottom));
 }
-body.ui27.dark{--soft:color-mix(in oklab,var(--primary) 20%,var(--card))}
 .ui27 :is(.val,.amt,.env-left,.fund-bal,.bl-amt,.bm-val,.fr-a,.bsec-total,.dayhead span,.bl-stat b){font-family:var(--num);font-variant-numeric:tabular-nums}
 .ui27 :is(button,a,input,select,[role=button]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
@@ -56,14 +75,14 @@ body.ui27[data-appearance] header .month-pick{width:44px;height:44px;min-height:
 .ui27 .head-user{display:none}
 
 /* ---------- الملخص ---------- */
-.ui27 .hero{background:var(--soft);color:var(--ink);margin:4px 0 28px;padding:22px 20px 16px;border-radius:var(--radius)}
+.ui27 .hero{background:var(--hero);color:var(--ink);margin:4px 0 28px;padding:22px 20px 16px;border-radius:var(--radius)}
 body.ui27[data-appearance] .hero .hstat.hstat.hstat{background:none;color:inherit;padding:0;text-align:start;border-radius:0}
 body.ui27[data-appearance] .hero .hstat .lbl{color:var(--muted);font-size:.84rem;font-weight:500;opacity:1}
 body.ui27[data-appearance] .hero .hstat.main .val{
   font-size:clamp(2rem,9.600vw,3.400rem);line-height:1.2;font-weight:600;letter-spacing:-.03em;color:inherit;white-space:nowrap;margin:2px 0 0;
 }
 body.ui27[data-appearance] .hero .hstat.main .val.neg{color:var(--red-text)}
-.ui27 .hero .hsub{color:var(--amber-text)}
+.ui27 .hero .hsub{color:var(--red-text)}
 .ui27 .hero-day{font-size:.9rem;line-height:1.7;margin-top:4px;color:var(--muted)}
 .ui27 .hero-day b{color:var(--accent);font-weight:600}
 .ui27 #heroStats{display:flex;gap:32px;margin-top:16px}
@@ -108,12 +127,11 @@ body.ui27[data-appearance] #envList .env{background:var(--card);border:0;box-sha
 .ui27 .env-caret{display:none}
 .ui27 .env-left{grid-column:1/-1;margin:12px 0 14px;font-size:clamp(1.100rem,5.200vw,1.35rem);font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.3}
 .ui27 .env-left small{font:500 .74rem var(--num);letter-spacing:0}
-.ui27 .env.is-low .env-left{color:var(--amber-text)}
 .ui27 .env.is-done .env-left{color:var(--muted);font-weight:500}
 .ui27 .env.is-over .env-left,.ui27 .env.is-over .env-left small{color:var(--red-text)}
 .ui27 #envList .bar{height:5px;margin:auto 0 0;background:var(--soft)}
-.ui27 #envList .bar i{background:var(--primary)}
-.ui27 .env.is-low .bar i{background:var(--amber)!important}
+.ui27 #envList .bar i{background:var(--fill)}
+.ui27 .env.is-low .bar i{background:var(--red)!important}
 .ui27 .env.is-done .bar i{background:var(--line-strong)!important}
 .ui27 .env.is-over .bar i{background:var(--red)!important}
 .ui27 .env-sub{font-size:.72rem;margin-top:8px;flex-wrap:wrap;gap:0 10px}
@@ -139,10 +157,10 @@ body.ui27[data-appearance] #envList .env{background:var(--card);border:0;box-sha
 .rwrap{position:relative;width:42px;height:42px;flex:none;display:grid;place-items:center}
 .rwrap b{font:500 .64rem var(--num);color:var(--muted)}
 .ring{position:absolute;inset:0}
-.ring circle{fill:none;stroke:var(--soft);stroke-width:4}.ring .rv{stroke:var(--accent);stroke-linecap:round}
+.ring circle{fill:none;stroke:var(--soft);stroke-width:4}.ring .rv{stroke:var(--fill);stroke-linecap:round}
 .fr-t{flex:1;min-width:0}.fr-t b{display:block;font-size:.9rem;font-weight:500}.fr-t small{color:var(--muted);font-size:.76rem}
 .fr-a{font-size:.96rem;font-weight:600;white-space:nowrap}
-.tick{width:44px;height:44px;flex:none;border:0;background:none;cursor:pointer;display:grid;place-items:center;position:relative;margin-inline-start:-8px;color:#fff}
+.tick{width:44px;height:44px;flex:none;border:0;background:none;cursor:pointer;display:grid;place-items:center;position:relative;margin-inline-start:-8px;color:var(--on)}
 .tick::before{content:"";position:absolute;inset:8px;border:2px solid var(--line-strong);border-radius:10px}
 .tick .ic{position:relative;stroke-width:3}
 .paid .tick::before{background:var(--primary);border-color:var(--primary)}
@@ -173,7 +191,8 @@ body.ui27[data-appearance] :is(.card,.fund,.login-card){border:0;box-shadow:none
 .ui27 .hint{font-size:.78rem;line-height:1.8}
 .ui27 :is(input:not([type=range],[type=checkbox],[type=radio],[type=color]),select){min-height:50px;border-radius:14px;border-color:var(--line-strong)}
 .ui27 .btn{border-radius:16px;min-height:52px;box-shadow:none;font-weight:600}
-.ui27 .btn:not(.ghost,.warn-btn,.danger){background:var(--primary)}
+.ui27 .btn:not(.ghost,.warn-btn,.danger){background:var(--primary);color:var(--on)}
+.ui27 :is(.famcode button,.orph-go,#updateBar){color:var(--on)}
 .ui27 .btn.ghost{background:var(--soft);border:0;color:var(--accent)}
 .ui27 .btn.warn-btn{background:var(--soft);border:0;color:var(--accent)}
 .ui27 .btn.danger{background:none;border:0;color:var(--red-text);font-weight:500}
@@ -209,18 +228,18 @@ body.ui27 .bsec .bsec-total{color:var(--ink);font-size:1rem;font-weight:600}
 .ui27 .fund-sub{font-size:.76rem;margin-top:10px}
 .ui27 .goal-line,.ui27 .goal-rem{font-size:.78rem}
 .ui27 .bar{height:6px;background:var(--soft)}
-.ui27 .bar i{background:var(--primary)}.ui27 .bar i.goalbar{background:var(--primary)}
+.ui27 .bar i,.ui27 .bar i.goalbar{background:var(--fill)}
 .ui27 .fund-more{font-size:.78rem;color:var(--primary-text)}
 
 /* ---------- الميزانية ---------- */
-body.ui27[data-appearance] .bmeter{background:var(--soft);color:var(--ink);border-radius:var(--radius);padding:20px}
+body.ui27[data-appearance] .bmeter{background:var(--hero);color:var(--ink);border-radius:var(--radius);padding:20px}
 .ui27 .bmeter .bm-lbl,.ui27 .bm-key{color:var(--muted);font-size:.82rem}
 .ui27 .bmeter .bm-val{color:inherit;font-size:clamp(1.700rem,7.600vw,2.400rem);font-weight:600;letter-spacing:-.03em}
 .ui27 .bmeter .bm-val.neg{color:var(--red-text)}
 .ui27 .bm-key b{color:var(--ink);font-weight:600}
-.ui27 .bm-bar{background:var(--card);box-shadow:none;height:8px}
-.ui27 .bm-seg.sp{background:var(--primary)}.ui27 .bm-seg.sv{background:color-mix(in oklab,var(--accent) 45%,var(--card))}
-.ui27 .bm-key.sp::before{background:var(--primary)}.ui27 .bm-key.sv::before{background:color-mix(in oklab,var(--accent) 45%,var(--card))}
+.ui27 .bm-bar{background:var(--soft);box-shadow:none;height:8px}
+.ui27 .bm-seg.sp{background:var(--fill)}.ui27 .bm-seg.sv{background:color-mix(in oklab,var(--accent) 50%,var(--card))}
+.ui27 .bm-key.sp::before{background:var(--fill)}.ui27 .bm-key.sv::before{background:color-mix(in oklab,var(--accent) 50%,var(--card))}
 .ui27 .bm-chip,.ui27 .bm-chip.wd,.ui27 .bm-chip.rep{background:none;border:0;padding:0;margin-inline-end:14px;color:var(--muted);font-size:.78rem}
 .ui27 .bm-chip b,.ui27 .bm-chip.wd b{color:var(--ink);font-weight:600}
 .ui27 .chip-btn{min-height:44px}
@@ -236,13 +255,13 @@ body.ui27[data-appearance] .bmeter{background:var(--soft);color:var(--ink);borde
 body.ui27[data-appearance] nav#appNav{
   inset:auto 12px calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;padding:6px;
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;overflow:visible;
-  background:var(--card);border:0;border-radius:28px;box-shadow:0 8px 26px rgba(10,24,20,.12),0 0 0 1px var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:var(--card);border:0;border-radius:28px;box-shadow:0 8px 26px rgba(0,0,0,.12),0 0 0 1px var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;
 }
 .ui27 nav button{min-width:0;min-height:54px;padding:6px 2px;font-size:.72rem;font-weight:500;gap:4px;border-radius:22px;background:none;white-space:nowrap}
 .ui27 nav button.active{background:none;color:var(--accent);font-weight:600}
 .ui27 nav :is([data-tab="tab-bills"],[data-tab="tab-recon"],[data-tab="tab-ledger"],[data-tab="tab-audit"],[data-tab="tab-settings"]){display:none}
 .ui27 nav [data-tab="tab-dash"]{order:1}.ui27 nav [data-tab="tab-add"]{order:2}.ui27 .n-add{order:3}.ui27 nav [data-tab="tab-budget"]{order:4}.ui27 .n-more{order:5}
-.ui27 nav .n-add{background:var(--primary);color:#fff;width:52px;height:52px;min-height:52px;justify-self:center;border-radius:50%;justify-content:center}
+.ui27 nav .n-add{background:var(--primary);color:var(--on);width:52px;height:52px;min-height:52px;justify-self:center;border-radius:50%;justify-content:center}
 .ui27 nav .n-add .ic{inline-size:28px;block-size:28px;stroke-width:2.200}
 .ui27 nav .n-add span{display:none}
 .moregrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px}
@@ -251,7 +270,7 @@ body.ui27[data-appearance] nav#appNav{
 .moregrid small{color:var(--muted);font-size:.76rem}
 
 /* ---------- الشيتات ---------- */
-.ui27 .modal{background:rgba(6,20,17,.55);backdrop-filter:none}
+.ui27 .modal{background:rgba(0,0,0,.55);backdrop-filter:none}
 .ui27 .modal-card{border-radius:32px 32px 0 0;padding-inline:20px}
 .ui27 .qa-amt{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:8px 0 14px;color:var(--muted);font-size:1.100rem}
 .ui27 .qa-amt input{width:auto;flex:0 1 auto;max-width:78%;field-sizing:content;min-width:1.200em;border:0;background:none;box-shadow:none;outline:none!important;padding:0;text-align:center;font:600 clamp(2.400rem,12vw,3.200rem)/1.2 var(--num);letter-spacing:-.035em;color:var(--ink);font-variant-numeric:tabular-nums;border-bottom:2px solid var(--accent);border-radius:0}
@@ -259,8 +278,8 @@ body.ui27[data-appearance] nav#appNav{
 .qa-cats::-webkit-scrollbar{display:none}
 .qa-cats button{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:5px 14px 5px 5px;padding-inline:5px 14px;border:0;border-radius:16px;background:var(--surface-sunken);color:var(--ink);font:500 .86rem var(--num);cursor:pointer}
 .qa-cats i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:1.150rem;background:var(--soft);color:var(--accent)}
-.qa-cats button[aria-pressed=true]{background:var(--primary);color:#fff}
-.qa-cats button[aria-pressed=true] i{background:rgba(255,255,255,.18);color:#fff}
+.qa-cats button[aria-pressed=true]{background:var(--primary);color:var(--on)}
+.qa-cats button[aria-pressed=true] i{background:color-mix(in oklab,var(--on) 16%,transparent);color:var(--on)}
 .qa-left{min-height:1.800em;font-size:.84rem;color:var(--muted);text-align:center}
 /* التسجيل بالصوت */
 .qa-voice{display:grid;justify-items:center;gap:6px;margin:4px 0 2px}
@@ -275,8 +294,8 @@ body.ui27[data-appearance] nav#appNav{
 .qa-heard:empty{display:none}
 .qa-heard.bad{color:var(--red-text);font-weight:600}
 .qa-left.bad{color:var(--red-text);font-weight:600}
-.ui27 .toast{bottom:calc(104px + env(safe-area-inset-bottom));background:#14231E;color:#fff;border-radius:18px;font-size:.88rem;padding:13px 20px}
-.ui27 .toast.err{background:var(--red);padding-inline-end:38px}
+.ui27 .toast{bottom:calc(104px + env(safe-area-inset-bottom));background:#181818;color:#fff;border-radius:18px;font-size:.88rem;padding:13px 20px}
+.ui27 .toast.err{color:#fff;background:var(--red);padding-inline-end:38px}
 
 /* ---------- موبايل ---------- */
 @media(max-width:999px){
@@ -304,10 +323,10 @@ body.ui27[data-appearance] nav#appNav{
   .ui27 nav#appNav::before{content:"Pocky";position:absolute;top:24px;inset-inline-start:26px;font:700 1.5rem var(--num);color:var(--primary-text)}
   .ui27 nav button,.ui27 nav :is([data-tab="tab-bills"],[data-tab="tab-recon"],[data-tab="tab-ledger"],[data-tab="tab-audit"],[data-tab="tab-settings"]){display:flex;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:8px 14px;font-size:.94rem;border-radius:14px;flex:none}
   .ui27 nav button{order:5}.ui27 nav [data-tab="tab-settings"]{order:9}
-  .ui27 nav button.active{background:var(--primary-soft)}
+  .ui27 nav button.active:not(.n-add){background:var(--primary-soft)}
   .ui27 nav .n-more{display:none}
-  .ui27 nav .n-add{order:0;width:auto;height:52px;min-height:52px;justify-self:auto;justify-content:center;border-radius:16px;margin-bottom:16px;color:#fff}
-  .ui27 nav .n-add:hover{background:color-mix(in oklab,var(--primary) 86%,#000);color:#fff}
+  .ui27 nav .n-add{order:0;width:auto;height:52px;min-height:52px;justify-self:auto;justify-content:center;border-radius:16px;margin-bottom:16px;color:var(--on)}
+  .ui27 nav .n-add:hover{background:color-mix(in oklab,var(--primary) 86%,#000);color:var(--on)}
   .ui27 nav .n-add .ic{inline-size:20px;block-size:20px}.ui27 nav .n-add span{display:inline}
   .ui27 #tab-dash.active{display:block}
   .ui27 .hero{margin:0 0 28px;padding:28px 32px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.100fr);gap:48px;align-items:end}
@@ -323,7 +342,7 @@ body.ui27[data-appearance] nav#appNav{
   .ui27 .modal-card{border-radius:32px;padding:16px 28px 28px;max-width:520px}
   .ui27 .qa-cats{flex-wrap:wrap;overflow:visible}
   .ui27 .toast{bottom:32px}
-  body.ui27[data-appearance] #tab-budget .bmeter{background:var(--soft);top:8px}
+  body.ui27[data-appearance] #tab-budget .bmeter{background:var(--hero);top:8px}
 }
 @media(min-width:1000px) and (max-width:1240px){.ui27 #envList{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{.ui27 .hero{display:none}}
@@ -341,4 +360,19 @@ body.ui27[data-appearance] nav#appNav{
 .no-tips .moregrid button{min-height:84px}
 .ui27 .h-btn[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 .ui27 #btnTips{font:600 1.050rem var(--num)}
-.ui27 .hint[style*="--red)"]{color:var(--red-text)!important}
+/* نصوص app.js اللي تاخذ لون التعبئة مباشرة: نعطيها نسخة النص حتى تنقرا بكل ثيم */
+.ui27 :is([style^="color:var(--primary)"],[style*=";color:var(--primary)"]){color:var(--primary-text)!important}
+.ui27 :is([style^="color:var(--red)"],[style*=";color:var(--red)"],[style^="color:var(--red,"]){color:var(--red-text)!important}
+.ui27 [style^="color:var(--amber)"]{color:var(--ink)!important}
+
+/* معاينة الثيم بالإعدادات: نفس نسب 60/30/10 */
+.ui27 .theme-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ui27 .theme-preview{background:var(--bg);color:var(--ink);height:132px}
+.ui27 .theme-preview .preview-top i{background:var(--ink)}
+.ui27 .theme-preview .preview-balance{background:var(--hero);color:var(--hero-ink)}
+.ui27 .theme-preview .preview-balance i{background:var(--hero-pop)}
+.ui27 .theme-preview .preview-balance b{font-size:.64rem;color:inherit}
+.ui27 .theme-preview .preview-rows i{background:var(--card)}
+.ui27 .theme-preview .preview-action{background:var(--primary)}
+.ui27 .famcode{background:var(--surface-sunken)}
+.ui27.dark .seg-btn.active{background:var(--primary);color:var(--on)}
