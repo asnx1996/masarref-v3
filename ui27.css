@@ -261,6 +261,18 @@ body.ui27[data-appearance] nav#appNav{
 .qa-cats button[aria-pressed=true]{background:var(--note);color:#14231E}
 .qa-cats button[aria-pressed=true] i{background:rgba(255,255,255,.45)}
 .qa-left{min-height:1.800em;font-size:.84rem;color:var(--muted);text-align:center}
+/* التسجيل بالصوت */
+.qa-voice{display:grid;justify-items:center;gap:6px;margin:4px 0 2px}
+.qa-mic{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 20px;border:0;border-radius:999px;background:var(--surface-sunken);color:var(--ink);font:600 .9rem var(--num);font-variant-numeric:tabular-nums;cursor:pointer}
+.qa-mic .ic{font-size:1.250rem}
+.qa-mic:disabled{opacity:.65;cursor:default}
+.qa-voice[data-mode=rec] .qa-mic{background:var(--red-text);color:var(--card)}
+.qa-voice[data-mode=rec] .ic{animation:qaPulse 1.200s ease-in-out infinite}
+@keyframes qaPulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.qa-voice[data-mode=rec] .ic{animation:none}}
+.qa-heard{margin:0;font-size:.84rem;line-height:1.600;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.qa-heard:empty{display:none}
+.qa-heard.bad{color:var(--red-text);font-weight:600}
 .qa-left.bad{color:var(--red-text);font-weight:600}
 .ui27 .toast{bottom:calc(104px + env(safe-area-inset-bottom));background:#14231E;color:#fff;border-radius:18px;font-size:.88rem;padding:13px 20px}
 .ui27 .toast.err{background:var(--red);padding-inline-end:38px}

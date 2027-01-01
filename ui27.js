@@ -279,6 +279,19 @@
     };
     a.addEventListener('input', () => { const s = plainNum(a.value).replace(/[^\d.]/g, ''); const p = s.split('.'); a.value = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p.length > 1 ? '.' + p[1] : ''); hint(); });
     document.querySelectorAll('.qa-cats button').forEach(b => { b.onclick = () => { const n = cats[b.dataset.i].name; cat = cat === n ? '' : n; document.querySelectorAll('.qa-cats button').forEach(x => x.setAttribute('aria-pressed', cats[x.dataset.i].name === cat)); hint(); }; });
+    /* الصوت يعبّي بس — الحفظ يبقى بزر «سجّل المصروف».
+       كل تسجيل يشيل اللي عبّاه التسجيل اللي قبله، حتى ما يبقى مبلغ قديم
+       ويّا مصروف جديد. اللي كتبه المستخدم بإيده ما ينمسح. */
+    let said = {};
+    if(window.voiceButton) voiceButton($('qaForm'), r => {
+      const put = (f, v, k) => { if(v || (k in said && f.value === said[k])) f.value = v || ''; if(v) said[k] = f.value; else delete said[k]; };
+      put(a, r.amount ? amt(r.amount) : '', 'amount'); put($('qaDesc'), r.desc, 'desc');
+      if(r.date) $('qaDate').value = r.date;
+      const want = r.category || (said.cat && cat === said.cat ? '' : cat);
+      if(want !== cat){ const i = cats.findIndex(c => c.name === (want || cat)); if(i >= 0) document.querySelector(`.qa-cats button[data-i="${i}"]`).click(); }
+      said.cat = r.category || ''; hint();
+      const on = document.querySelector('.qa-cats [aria-pressed=true]'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
+    });
     hint(); setTimeout(() => a.focus(), 120);
     let busy = false;
     $('qaForm').onsubmit = async ev => {

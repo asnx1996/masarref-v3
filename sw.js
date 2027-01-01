@@ -1,6 +1,6 @@
 /* Immutable verified app shell. Bump CACHE and run node tools/build-shell.cjs
    whenever a shell file changes. The waiting worker still needs user activation. */
-const CACHE = 'masareef-v67';
+const CACHE = 'masareef-v68';
 // SHELL_MANIFEST_START
 const SHELL_DIGESTS = {
   "./a11y.js": "3fceeec7e3bf7bdd087ce1b405ac40195657a6f3b348608e9002a9eefb7761da",
@@ -65,14 +65,15 @@ const SHELL_DIGESTS = {
   "./icon-192.png": "7fb0055011902c1d3031cd0ee3f400806d3232b781a0206b7d7a84869095dcff",
   "./icon-512-maskable.png": "ca1be066b172eac08d1a807f84be342a06f6c0e8c69019afbfe068119f386d95",
   "./icon-512.png": "98f12ba040d78c7ed6fffca91ba50c6b905ff2fed5375fc91b9fbaeee4aac359",
-  "./index.html": "f50b173fc597da44b1ba73884fc31ce340ece768885a7ad4b453f472e9f57147",
+  "./index.html": "f345005f675d468e3ec9e25c3eab01ce1a799a915970d5ce26baa95f68d9a3c6",
   "./logo-mark.svg": "d3bfef20631368710d0170a8ff7306f4ad3949fd888c717ccc6a0a3286b8c160",
   "./logo.svg": "7cd08b3f2105d4f00ddca5c2b070bb491593dbcd718a748bfe5ea917aaaa5cca",
   "./manifest.json": "259f3b5fbfc2903ec20ff8228fd667fc4847445a2e464e7a67a75332d8c26397",
   "./styles.css": "153a1cc625a2a9a9d071229c50932d548940ad28afc14a269cccf581260f09e8",
-  "./ui27.css": "7b67752ad61eab0bec7f94da81d7e04d40b8ef9f5a29e25b21ae6319c6043604",
-  "./ui27.js": "768cb5b51c8c37f8ae2e3db76481985b55be8f1ff3483ae650b9e09b6dcf1f62",
-  "./vendor/supabase-2.58.0.min.js": "6ecf0894c8d89aee0656713e2e4305a9a1aea6519ae0659cbadaccf4b9e3d931"
+  "./ui27.css": "07b61ce28588a9471858684c590b0f00245c0d6a2042cf1b3c17bd780236899d",
+  "./ui27.js": "9e343bf3b0485ce393e93665b0668c09fa4a0b9459e8e1237c833dabec06ea69",
+  "./vendor/supabase-2.58.0.min.js": "6ecf0894c8d89aee0656713e2e4305a9a1aea6519ae0659cbadaccf4b9e3d931",
+  "./voice.js": "6901119cffe245b966a902aa94ff1a8bb32bd27a86b638a7da6ce79f41f1a905"
 };
 // SHELL_MANIFEST_END
 const shellURL = path => new URL(path, self.registration.scope).href;

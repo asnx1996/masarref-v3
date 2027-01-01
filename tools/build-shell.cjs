@@ -4,7 +4,7 @@ const { createHash } = require('node:crypto');
 const root = path.join(__dirname, '..');
 const files = ['index.html','manifest.json','icon-192.png','icon-512.png','icon-512-maskable.png',
   'apple-touch-icon.png','logo.svg','logo-mark.svg','fonts.css','styles.css','appearance.css',
-  'appearance.js','ui27.css','ui27.js','core.js','app.js','i18n.js','decor.js','holmes.js','books.js','fluid.js','a11y.js','boot.js',
+  'appearance.js','ui27.css','ui27.js','voice.js','core.js','app.js','i18n.js','decor.js','holmes.js','books.js','fluid.js','a11y.js','boot.js',
   'vendor/supabase-2.58.0.min.js'];
 function walk(dir) {
   for(const ent of fs.readdirSync(path.join(root,dir),{withFileTypes:true})) {
