@@ -132,10 +132,19 @@ afterSplash(() => initCtxMenu());
 (async () => {
   try{
     const { data:{ session: s } } = await sb.auth.getSession();
-    if(s && s.user){ await afterLogin(s.user); } else { showLogin(); }
+    if(s && s.user && LS.get('mas_signed_out') !== '1'){ await afterLogin(s.user); } else { showLogin(); }
   }catch(_){ showLogin(); }
   finally{ splashReady(); }   /* ضمانة أخيرة — عادةً showApp/showLogin سبقونا */
 })();
+// Auth callbacks must not await Supabase operations (they run inside the auth lock).
+sb.auth.onAuthStateChange((event, authSession) => {
+  const epoch = sessionEpoch;
+  if(event === 'SIGNED_OUT'){
+    setTimeout(() => { if(session && epoch === sessionEpoch) clearSessionView(); }, 0);
+  }else if(event === 'SIGNED_IN' && session && session.userId !== authSession?.user?.id){
+    setTimeout(() => { if(epoch === sessionEpoch) clearSessionView(); }, 0);
+  }
+});
 /* ============================================================
    تسجيل الـ Service Worker (فتح فوري + يشتغل كتطبيق)
    ------------------------------------------------------------

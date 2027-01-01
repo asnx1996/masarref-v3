@@ -35,7 +35,14 @@ const fmt = n => {
   const c = CURRENCIES[CURRENCY] || CURRENCIES.iqd;
   return c.pos === 'before' ? c.sym + v : v + ' ' + c.sym;
 };
-const num = v => Number(String(v).replace(/[^\d.]/g,'')) || 0;
+const moneyText = v => String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g, '.').replace(/[,٬\s]/g, '');
+const num = v => {
+  const s = moneyText(v);
+  if(!/^\d+(?:\.\d*)?$/.test(s)) return 0;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : 0;
+};
 /* ============================================================
    عدّ بالعربي — «١ قروض» و«١١ قروض» غلط بالاثنين بس بطريقتين
    ------------------------------------------------------------
@@ -237,9 +244,14 @@ function sheetShow(el){ if(el) el.classList.add('show'); }
 function sheetHide(el, then){ if(el) el.classList.remove('show'); if(then) then(); }
 
 function liveFormat(input){
-  input.addEventListener('input', () => {
-    const n = num(input.value);
-    input.value = n ? n.toLocaleString('en-US') : '';
+  // Keep the decimal point and caret intact while editing. Format only on blur.
+  input.setAttribute('inputmode', 'decimal');
+  input.addEventListener('blur', () => {
+    const s = moneyText(input.value);
+    if(!/^\d+(?:\.\d*)?$/.test(s)) return;
+    const parts = s.split('.');
+    input.value = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') +
+      (parts.length > 1 ? '.' + parts[1] : '');
   });
 }
 
@@ -252,19 +264,43 @@ function esc(s){
    تنحفظ بالجهاز (localStorage) وتنرفع تلقائياً من يرجع الاتصال.
    ============================================================ */
 const OFFLINE_KEY = 'mas_offline_exp';
-function offlineList(){
-  try{ const l = JSON.parse(LS.get(OFFLINE_KEY)); return Array.isArray(l) ? l : []; }
-  catch(_){ return []; }
+function offlineOwner(){
+  return typeof session !== 'undefined' && session && session.userId && session.hh
+    ? { userId:session.userId, hh:session.hh } : null;
 }
-function offlineSave(list){ try{ LS.set(OFFLINE_KEY, JSON.stringify(list)); }catch(_){} }
-function offlineAdd(item){
-  const l = offlineList();
-  item.qid = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-  l.push(item);
-  offlineSave(l);
-  return item.qid;
+function offlinePrefix(owner){
+  if(!owner || !owner.userId || !owner.hh) throw new Error('سجّل دخول بحساب مرتبط بعائلة أول');
+  return 'mas_offline_v2:' + encodeURIComponent(owner.userId) + ':' + encodeURIComponent(owner.hh) + ':';
 }
-function offlineRemove(qid){ offlineSave(offlineList().filter(x => x.qid !== qid)); }
+function offlineList(owner = offlineOwner()){
+  if(!owner) return [];
+  const prefix = offlinePrefix(owner), items = [];
+  // One key per operation: concurrent tabs cannot overwrite each other's additions.
+  try{ for(let i=0; i<localStorage.length; i++){
+    const key = localStorage.key(i);
+    if(!key || !key.startsWith(prefix)) continue;
+    try{
+      const q = JSON.parse(localStorage.getItem(key));
+      if(q && /^[0-9a-f-]{36}$/i.test(q.qid) && key === prefix + q.qid &&
+         q.userId === owner.userId && q.hh === owner.hh) items.push(q);
+    }catch(_){} // Keep corrupt records on disk; never overwrite them with an empty queue.
+  } }catch(_){ return []; }
+  return items.sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
+}
+function offlineWrite(item, owner = offlineOwner()){
+  const key = offlinePrefix(owner) + item.qid;
+  const value = JSON.stringify({ ...item, userId:owner.userId, hh:owner.hh });
+  localStorage.setItem(key, value); // Financial records must never swallow storage errors.
+  if(localStorage.getItem(key) !== value) throw new Error('ما كدرت أحفظ المصروف بالجهاز');
+}
+function offlineAdd(item, owner = offlineOwner()){
+  const qid = crypto.randomUUID();
+  offlineWrite({ ...item, qid, createdAt:Date.now(), status:'pending' }, owner);
+  return qid;
+}
+function offlineRemove(qid, owner = offlineOwner()){
+  localStorage.removeItem(offlinePrefix(owner) + qid);
+}
 /* هل الخطأ سببه انقطاع نت (مو رفض من السيرفر)؟ */
 function isNetErr(msg){
   if(typeof navigator !== 'undefined' && navigator.onLine === false) return true;

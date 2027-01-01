@@ -6,21 +6,20 @@
      ملاحظة: السكربتات صارت ملفات منفصلة (core/app/i18n/decor/boot)، بس معالجات
      onclick بعدها داخل الـHTML المولّد، لذلك script-src يحتاج 'unsafe-inline'
      (الحماية الأساسية من esc() وعدم تمرير نصوص المستخدم داخل onclick).
-     لكن CSP يمنع: تحميل سكربتات خارجية غير مصرّحة، تسريب البيانات لأي دومين ثاني
-     (connect-src)، تأطير الصفحة/clickjacking (frame-ancestors)، وحقن <object>/<base>. -->
+     connect-src محصور بمشروعنا. منع التأطير يجي من HTTP headers
+     بملف _headers (مو meta)؛ تحقق من تطبيقه حسب مزوّد الاستضافة. -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
   style-src 'self' 'unsafe-inline';
   font-src 'self';
   img-src 'self' data: blob:;
-  connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net;
+  connect-src 'self' https://rcpwavfgxrqzgxclqwss.supabase.co wss://rcpwavfgxrqzgxclqwss.supabase.co https://cdn.jsdelivr.net;
   worker-src 'self';
   media-src 'self';
   object-src 'none';
   base-uri 'self';
   form-action 'self';
-  frame-ancestors 'none';
   upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Pocky — مصاريفنا</title>
@@ -39,6 +38,7 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="appearance.css">
+<link rel="stylesheet" href="ui27.css">
 </head>
 <body>
 <!-- ============================================================
@@ -541,7 +541,7 @@
      بعد ما يخلص التحليل — بنفس الترتيب المكتوب (defer يحفظ الترتيب).
      بلاها چان كل سكربت يوقف المحلّل لحد ما ينزل وينفّذ، ومكتبة
      Supabase لحالها تاخذ ٣٢٠ms حتى محليّاً. -->
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js" integrity="sha384-WmjsOVSSw3JNqIKfmDU35+uddOzBdP9PlYIWCg7xdnVOesjWVGpRcooOVheFFwH4" crossorigin="anonymous"></script>
+<script defer src="vendor/supabase-2.58.0.min.js" integrity="sha384-WmjsOVSSw3JNqIKfmDU35+uddOzBdP9PlYIWCg7xdnVOesjWVGpRcooOVheFFwH4" crossorigin="anonymous"></script>
 <script defer src="core.js"></script>
 <script defer src="app.js"></script>
 <script defer src="i18n.js"></script>
@@ -554,6 +554,8 @@
 <!-- طبقة الوصول — تلبس sheetShow/sheetHide بعد fluid وقبل ما boot يشغّل التطبيق -->
 <script defer src="a11y.js"></script>
 <script defer src="appearance.js"></script>
+<!-- شكل 2027: طبقة عرض بعد appearance وقبل boot -->
+<script defer src="ui27.js"></script>
 <script defer src="boot.js"></script>
 </body>
 </html>

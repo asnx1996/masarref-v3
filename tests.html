@@ -152,32 +152,35 @@ test('periodDefaultDate: بلا تواريخ يرجع لـdateInMonth', () =>
   eq(periodDefaultDate({}, thisMonth()), dateInMonth(thisMonth())));
 
 /* ---------- طابور الأوفلاين ---------- */
-test('طابور الأوفلاين: إضافة وحذف', () => {
-  const bak = localStorage.getItem(OFFLINE_KEY);   // نحفظ الطابور الحقيقي وما نخربه
+test('طابور الأوفلاين: إضافة وحذف مع عزل المالك', () => {
+  const owner = { userId:'test-' + crypto.randomUUID(), hh:'test-family' };
+  const other = { userId:'test-other', hh:'test-family' };
+  let q1, q2;
   try{
-    localStorage.removeItem(OFFLINE_KEY);
-    eq(offlineList(), [], 'يبدي فارغ');
-    const q1 = offlineAdd({ month:'2026-07', date:'2026-07-22', amount:5000, desc:'تجربة ١', category:'بقالة' });
-    const q2 = offlineAdd({ month:'2026-07', date:'2026-07-22', amount:9000, desc:'تجربة ٢', category:'' });
-    eq(offlineList().length, 2, 'صار بيه اثنين');
+    eq(offlineList(owner), []);
+    q1 = offlineAdd({ month:'2026-07', date:'2026-07-22', amount:5000, desc:'تجربة ١' }, owner);
+    q2 = offlineAdd({ month:'2026-07', date:'2026-07-22', amount:9000, desc:'تجربة ٢' }, owner);
+    eq(offlineList(owner).length, 2);
+    eq(offlineList(other), []);
     if(q1 === q2) throw new Error('المعرّفات لازم تكون مختلفة');
-    offlineRemove(q1);
-    eq(offlineList().length, 1, 'ضل واحد');
-    eq(offlineList()[0].desc, 'تجربة ٢', 'الباقي هو الثاني');
-    offlineRemove(q2);
-    eq(offlineList(), [], 'رجع فارغ');
+    offlineRemove(q1, owner);
+    eq(offlineList(owner).length, 1);
+    eq(offlineList(owner)[0].desc, 'تجربة ٢');
+    offlineRemove(q2, owner);
+    eq(offlineList(owner), []);
   }finally{
-    if(bak === null) localStorage.removeItem(OFFLINE_KEY); else localStorage.setItem(OFFLINE_KEY, bak);
+    if(q1) offlineRemove(q1, owner);
+    if(q2) offlineRemove(q2, owner);
   }
 });
-test('طابور الأوفلاين: بيانات خربانة بالتخزين ما تكسره', () => {
-  const bak = localStorage.getItem(OFFLINE_KEY);
+test('طابور الأوفلاين: السجل التالف يبقى محفوظ', () => {
+  const owner = {userId:'test-' + crypto.randomUUID(), hh:'test-family'};
+  const key = offlinePrefix(owner) + crypto.randomUUID();
   try{
-    localStorage.setItem(OFFLINE_KEY, '{خربان json');
-    eq(offlineList(), []);
-  }finally{
-    if(bak === null) localStorage.removeItem(OFFLINE_KEY); else localStorage.setItem(OFFLINE_KEY, bak);
-  }
+    localStorage.setItem(key, '{خربان json');
+    eq(offlineList(owner), []);
+    eq(localStorage.getItem(key), '{خربان json');
+  }finally{ localStorage.removeItem(key); }
 });
 
 /* ---------- استحقاق الفواتير المتكررة ---------- */

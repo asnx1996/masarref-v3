@@ -178,8 +178,20 @@ const SEASON_NAMES = {
 };
 let activePal = PALETTES[DEFAULT_PAL] || PALETTES.ocean;
 
-let state = { month:'', budget:null, expenses:[], debts:[], locked:false };
+let state = { month:'', budget:null, expenses:[], debts:[], locked:false, ready:false };
 let session = null;
+let sessionEpoch = 0, monthRequest = 0;
+const requestContext = () => ({ epoch:sessionEpoch, month:state.month });
+const contextCurrent = c => !!session && c.epoch === sessionEpoch && c.month === state.month;
+// Every RPC response belongs to the session that issued it, including exports/admin screens.
+const rpcForSession = sb.rpc.bind(sb);
+sb.rpc = async (...args) => {
+  const epoch = sessionEpoch;
+  const result = await rpcForSession(...args);
+  return epoch === sessionEpoch ? result : {
+    data:null, error:{ code:'CLIENT_SESSION_CHANGED', message:'تغيّرت الجلسة؛ أعد المحاولة بالحساب الحالي' }
+  };
+};
 
 /* ============================================================
    اشتقاق ألوان الثيم — OKLCH
@@ -637,7 +649,31 @@ function showApp(){
   $('userName').textContent = 'مرحباً ' + (session && session.name ? session.name : '');
   splashDone();
 }
-function doLogout(){ clearTimeout(idleTimer); stopRealtime(); sb.auth.signOut().catch(()=>{}); session = null; showLogin(); }
+function clearSessionView(){
+  sessionEpoch++; monthRequest++;
+  clearTimeout(idleTimer); stopRealtime();
+  session = null;
+  state = { month:'', budget:null, expenses:[], debts:[], locked:false, ready:false };
+  lastDataSig = ''; rtDirty = false; inFlight = false;
+  billsItems = []; reconItems = []; quickItems = [];
+  adminHH = [];
+  ['modal','cfModal'].forEach(id => { const el = $(id); if(el) el.classList.remove('show'); });
+  ['modalCard','cfCard','settingsBody','printArea','expList','summaryCard','envList',
+   'saveList','salaryRows','catRows','saveRows','incomeRows','billsList','reconList','quickList',
+   'ledBody','ledAcc','auditBody','reconSystem','billsSummary','hSalary','hSpent','hRemain','hAdv','userName']
+    .forEach(id => { const el = $(id); if(el) el.replaceChildren(); });
+  document.querySelectorAll('#appMain input, #appMain textarea').forEach(el => { el.value = ''; });
+  loading(false);
+  showLogin();
+}
+async function doLogout(){
+  LS.set('mas_signed_out', '1');
+  clearSessionView();
+  try{
+    const { error } = await sb.auth.signOut({ scope:'local' });
+    if(error) throw error;
+  }catch(_){ toast('انقفلت بياناتك بهذا الجهاز، بس تعذّر إنهاء جلسة الخادم. أعد تسجيل الدخول عند رجوع النت.', true); }
+}
 
 /* ---------- التبديل بين الدخول والتسجيل ---------- */
 function toggleAuth(signup){
@@ -690,7 +726,7 @@ function startRealtime(){
   if(!session || !session.hh) return;
   try{
     rtChannel = sb.channel('hh-' + session.hh);
-    ['expenses','budgets','categories','budget_incomes','debts','quick_buttons','bills','reconciliations'].forEach(tbl => {
+    ['expenses','budgets','categories','salaries','budget_incomes','debts','quick_buttons','bills','reconciliations'].forEach(tbl => {
       rtChannel.on('postgres_changes',
         { event:'*', schema:'public', table:tbl, filter:'household_id=eq.' + session.hh },
         onRemoteChange);
@@ -718,7 +754,7 @@ function dataSigOf(res){
   catch(_){ return String(Math.random()); }   // ما نكدر نوقّع → اعتبرها مختلفة
 }
 
-let rtDirty = false;
+let rtDirty = false, remoteRequest = 0;
 function onRemoteChange(){
   rtDirty = true;
   clearTimeout(rtTimer);
@@ -731,22 +767,24 @@ async function pumpRemote(){
       يوصل أثناء تحميل الشهر چان يضيع بلا رجعة) */
   if(inFlight){ rtTimer = setTimeout(pumpRemote, 300); return; }
   rtDirty = false;
+  const ctx = requestContext(), request = monthRequest, remote = ++remoteRequest;
   try{
-    const res = await apiGet(state.month);
+    const res = await apiGet(ctx.month);
+    if(!contextCurrent(ctx) || request !== monthRequest || remote !== remoteRequest) return;
     if(!res.ok) return;
+    // These lists change independently of the month's financial signature.
+    loadQuick();
+    if($('tab-bills')?.classList.contains('active')) loadBills();
+    if($('tab-recon')?.classList.contains('active')) loadRecons();
     const sig = dataSigOf(res);
-    if(sig === lastDataSig) return;   // صدى كتابتنا — ماكو جديد، ماكو رسم
+    if(sig === lastDataSig && state.ready) return;
     lastDataSig = sig;
     bumpData();
     state.budget = res.budget;
     state.expenses = res.expenses;
     state.debts = res.debts || [];
+    state.ready = true;
     render();
-    loadQuick();
-    const bt = $('tab-bills');
-    if(bt && bt.classList.contains('active')) loadBills();
-    const rt = $('tab-recon');
-    if(rt && rt.classList.contains('active')) loadRecons();
   }catch(_){}
 }
 
@@ -770,13 +808,14 @@ async function apiGet(month){
   return { ok:true, budget: r1.data.budget, expenses: r1.data.expenses || [], debts: [] };
 }
 async function apiPost(p){
+  if(!session) return { ok:false, authFail:true, error:'الدخول مطلوب' };
+  if(p.action === 'addExpense') return submitExpense(p);
+  if(!state.ready) return { ok:false, error:'انتظر تحميل بيانات الفترة قبل التعديل' };
+  const ctx = requestContext();
   let call;
   switch(p.action){
     case 'saveBudget':
       call = sb.rpc('save_budget', { p_month:p.month, p_salaries:p.salaries, p_categories:p.categories, p_incomes:p.incomes });
-      break;
-    case 'addExpense':
-      call = sb.rpc('add_expense', { p_month:p.month, p_date:p.date, p_amount:p.amount, p_descr:p.desc||'', p_category:p.category||'', p_debt_account:p.debtAccount||'' });
       break;
     case 'editExpense':
       call = sb.rpc('edit_expense', { p_id:p.id, p_date:p.date, p_amount:p.amount, p_descr:p.desc||'', p_category:p.category||'' });
@@ -824,33 +863,48 @@ async function apiPost(p){
       return { ok:false, error:'إجراء غير معروف' };
   }
   const { data, error } = await call;
+  if(!contextCurrent(ctx)) return { ok:false, stale:true };
   if(error) return rpcFail(error);
   return { ok:true, data };
 }
 function guardAuth(res){
+  if(res && res.stale) return true;
   if(res && res.authFail){ doLogout(); toast('انتهت الجلسة، سجّل دخول من جديد', true); return true; }
   return false;
 }
 
 /* ---------- الدخول ---------- */
 async function afterLogin(user){
+  if(session && session.userId !== user.id) clearSessionView();
+  const epoch = ++sessionEpoch;
   const prof = await fetchProfile(user.id);
-  session = prof || { name: '' };
+  if(epoch !== sessionEpoch) return;
+  let cached = null;
+  if(!prof && !navigator.onLine){
+    try{ cached = JSON.parse(LS.get('mas_profile:' + user.id)); }catch(_){}
+  }
+  if(!prof && !cached){ clearSessionView(); toast('ما كدرت أحمّل حسابك. حاول من يرجع الاتصال.', true); return; }
+  if(prof) LS.set('mas_profile:' + user.id, JSON.stringify({ name:prof.name, hh:prof.hh }));
+  session = { ...(prof || cached), userId:user.id, admin:!!(prof && prof.admin) };
+  LS.set('mas_signed_out', '0');
   showApp();
   /* تبويب التدقيق يعتمد على صلاحية المشرف — وما تنعرف إلا بعد الدخول */
   try{ applyAuditVisible(); }catch(_){}
   $('expDate').value = todayISO();
   startRealtime();
   resetIdle();
-  loadQuick();
   await loadMonth(thisMonth());
   /* لو شهر اليوم مقفل (مثلاً استلمت راتب الشهر الجاي وقفلته من وقتها)
      ننتقل تلقائياً لأول شهر مفتوح بعده */
   let guard = 0;
-  while(state.locked && guard++ < 12){
+  while(epoch === sessionEpoch && state.ready && state.locked && guard++ < 12){
     await loadMonth(nextMonthStr(state.month));
   }
-  flushOffline();   // نرفع أي مصاريف انسجلت بلا نت
+  if(epoch === sessionEpoch){
+    loadQuick();   // بعد ما يثبت الشهر — قبله الرد ينرمي لأن السياق تغيّر
+    flushOffline();
+    if(LS.get(OFFLINE_KEY)) toast('أكو طابور قديم غير مرتبط بحساب. محفوظ بالجهاز وما راح ينرفع تلقائياً؛ استرجعه من سجل المصاريف.', true);
+  }
 }
 async function doLogin(){
   if(!apiReady()){ $('liErr').textContent = 'الموقع غير مربوط بقاعدة البيانات بعد'; return; }
@@ -876,7 +930,13 @@ function showSkeleton(){
   if(ex) ex.innerHTML = '<div class="sk sk-row"></div><div class="sk sk-row"></div>';
 }
 async function loadMonth(month){
+  const request = ++monthRequest, epoch = sessionEpoch;
   state.month = month;
+  state.ready = false;
+  state.budget = null; state.expenses = []; state.debts = []; state.locked = false;
+  $('expCat').innerHTML = '<option value="">— بلا تصنيف —</option>';
+  $('expDate').value = periodDefaultDate(null, month);
+  applyLock(false);
   state._envOpen = null;   // ظرف مفتوح من شهر ثاني ما إله معنى هنا
   $('monthPick').value = month;
   if(!apiReady()){ render(); return; }
@@ -885,6 +945,7 @@ async function loadMonth(month){
   loading(true);
   try{
     const res = await apiGet(month);
+    if(request !== monthRequest || epoch !== sessionEpoch || !session) return;
     if(guardAuth(res)) return;
     if(!res.ok) throw new Error(res.error || 'خطأ بالخادم');
     lastDataSig = dataSigOf(res);   // حتى صدى الـrealtime يعرف إن عدنا نفس البيانات
@@ -892,6 +953,7 @@ async function loadMonth(month){
     state.budget = res.budget;
     state.expenses = res.expenses;
     state.debts = res.debts || [];
+    state.ready = true;
     /* تاريخ فورم الإضافة: اليوم إذا داخل الفترة، وإلا أقرب طرف منها */
     const ed = $('expDate');
     if(ed) ed.value = periodDefaultDate(state.budget, month);
@@ -909,10 +971,11 @@ async function loadMonth(month){
     const at = $('tab-audit');
     if(at && at.classList.contains('active')){ try{ renderAudit(); }catch(_){} }
   }catch(err){
+    if(request !== monthRequest || epoch !== sessionEpoch || !session) return;
+    bumpData(); render();
     toast('ما كدرت أوصل للبيانات: ' + err.message, true);
   }finally{
-    inFlight = false;
-    loading(false);
+    if(request === monthRequest && epoch === sessionEpoch){ inFlight = false; loading(false); }
   }
 }
 
@@ -1635,12 +1698,14 @@ function renderExpenseList(){
         <div class="cat-dot">${ic('clock','lg')}</div>
         <div class="mid">
           <div class="desc">${esc(q.desc || 'بدون تفاصيل')}</div>
-          <div class="meta">${esc(q.date)}${q.category ? ' · ' + esc(q.category) : ''} · ⏳ بانتظار النت</div>
+          <div class="meta">${esc(q.date)}${q.category ? ' · ' + esc(q.category) : ''} · ${q.status === 'failed' ? esc(q.error || 'تعذّر الرفع') : '⏳ بانتظار المزامنة'}</div>
+          <button type="button" onclick="retryOffline('${q.qid}')">${q.status === 'failed' ? 'تصحيح وإعادة المحاولة' : 'إعادة المحاولة'}</button>
         </div>
         <div class="amt">${fmt(q.amount)}</div>
         <button class="del" onclick="event.stopPropagation();removeOffline('${q.qid}')" aria-label="حذف">${ic('close')}</button>
       </div>`;
   });
+  if(LS.get(OFFLINE_KEY)) pendHtml += '<button type="button" onclick="exportLegacyQueue()">تنزيل الطابور القديم للاسترجاع اليدوي</button>';
 
   let expHtml = '';
   list.forEach(e => { expHtml += expRowHtml(e, saveNames); });
@@ -1761,8 +1826,9 @@ function applyLock(locked){
     };
   }
   ['btnAddExp','btnSaveBudget','btnAddCat','btnAddSave','btnAddIncome','btnAddSalary','btnCopyLast','btnCloseMonth','btnClearMonth','expAmount','expDesc','expDate','expCat']
-    .forEach(id => { const el = $(id); if(el) el.disabled = locked; });
-  document.querySelectorAll('#salaryRows input, #salaryRows .rm, #catRows input, #catRows .rm, #saveRows input, #saveRows .rm, #saveRows .cgoal, #incomeRows input, #incomeRows .rm').forEach(el => el.disabled = locked);
+    .forEach(id => { const el = $(id); if(el) el.disabled = locked || (!state.ready &&
+      (navigator.onLine || !['btnAddExp','expAmount','expDesc','expDate','expCat'].includes(id))); });
+  document.querySelectorAll('#salaryRows input, #salaryRows .rm, #catRows input, #catRows .rm, #saveRows input, #saveRows .rm, #saveRows .cgoal, #incomeRows input, #incomeRows .rm').forEach(el => el.disabled = locked || !state.ready);
 }
 
 /* ---------- صفوف التصنيفات والصناديق ---------- */
@@ -2907,7 +2973,9 @@ window.mergeAuthor = async (i) => {
    اللي يطلب أدمن نفس العائلة قبل ما تسوي أي شي.
    ============================================================ */
 async function callAdminFn(payload){
+  const epoch = sessionEpoch;
   const { data, error } = await sb.functions.invoke('household-admin', { body: payload });
+  if(epoch !== sessionEpoch || !session) return { ok:false, stale:true, error:'تغيّرت الجلسة' };
   if(error){
     /* رسالة الخطأ الحقيقية تجي بجسم الرد — نحاول نقراها */
     let msg = error.message || 'خطأ بالخادم';
@@ -3106,7 +3174,7 @@ $('btnCopyLast').onclick = async () => {
 $('btnClearMonth').onclick = async () => {
   if(!apiReady()) return toast('اربط الموقع بالـ API أول', true);
   if(state.locked) return;
-  if(!(await confirmDel('تفرّغ ميزانية شهر ' + state.month + '؟', 'تنمسح الرواتب والتصنيفات (المصاريف المسجلة والصناديق المرحّلة برصيدها تبقى محفوظة).', 'فرّغ'))) return;
+  if(!(await confirmDel('تفرّغ ميزانية شهر ' + state.month + '؟', 'تنمسح الرواتب والدخل الإضافي والتوزيعات. التصنيفات اللي عليها حركات أو ترحيل تبقى؛ الصناديق اللي عليها حركات تبقى بمساهمتها حتى ما يتغيّر رصيدها.', 'فرّغ'))) return;
   loading(true);
   try{
     const res = await apiPost({ action:'clearMonth', month: state.month });
@@ -4037,22 +4105,27 @@ function applyBillsVisible(){
     }
   }
 }
+let billsRequest = 0, reconsRequest = 0, quickRequest = 0;
 async function loadBills(){
+  const ctx = requestContext(), request = ++billsRequest;
   try{
-    const { data, error } = await sb.rpc('list_bills', { p_month: state.month });
+    const { data, error } = await sb.rpc('list_bills', { p_month: ctx.month });
+    if(!contextCurrent(ctx) || request !== billsRequest) return;
     if(error) throw error;
     billsItems = data || [];
     /* الفواتير متكررة شهرياً: شهر جديد بلا فواتير → ننسخ فواتير الشهر
        الماضي تلقائياً (غير مدفوعة) — ما تحتاج تضيفها كل شهر من جديد */
     if(!billsItems.length && state.month >= thisMonth() && !state.locked){
-      const { data: copied } = await sb.rpc('copy_bills', { p_from: prevMonthStr(state.month), p_to: state.month });
+      const { data: copied } = await sb.rpc('copy_bills', { p_from: prevMonthStr(ctx.month), p_to: ctx.month });
+      if(!contextCurrent(ctx) || request !== billsRequest) return;
       if(copied){
-        const r2 = await sb.rpc('list_bills', { p_month: state.month });
+        const r2 = await sb.rpc('list_bills', { p_month: ctx.month });
+        if(!contextCurrent(ctx) || request !== billsRequest) return;
         billsItems = (r2 && r2.data) || [];
         if(billsItems.length) toast('انتسخت فواتيرك الشهرية تلقائياً ✓ 🧾');
       }
     }
-  }catch(_){ billsItems = []; }
+  }catch(_){ if(!contextCurrent(ctx) || request !== billsRequest) return; billsItems = []; }
   renderBills();
 }
 function renderBills(){
@@ -4235,13 +4308,15 @@ function reconLive(){
   }
 }
 async function loadRecons(){
+  const ctx = requestContext(), request = ++reconsRequest;
   renderReconSystem();
   reconLive();
   try{
     const { data, error } = await sb.rpc('list_recons', { p_limit: 15 });
+    if(!contextCurrent(ctx) || request !== reconsRequest) return;
     if(error) throw error;
     reconItems = data || [];
-  }catch(_){ reconItems = []; }
+  }catch(_){ if(!contextCurrent(ctx) || request !== reconsRequest) return; reconItems = []; }
   renderRecons();
 }
 function renderRecons(){
@@ -4286,12 +4361,14 @@ window.deleteRecon = async (id) => {
 };
 
 async function loadQuick(){
+  const ctx = requestContext(), request = ++quickRequest;
   try{
     const { data, error } = await sb.rpc('list_quick');
+    if(!contextCurrent(ctx) || request !== quickRequest) return;
     if(error) throw error;
     quickItems = data || [];
     renderQuick();
-  }catch(_){ quickItems = []; renderQuick(); }
+  }catch(_){ if(!contextCurrent(ctx) || request !== quickRequest) return; quickItems = []; renderQuick(); }
 }
 function renderQuick(){
   const box = $('quickList');
@@ -4323,7 +4400,7 @@ window.useQuick = async (id) => {
       const res = await apiPost({ action:'addExpense', month: state.month, date, amount: q.amount, desc: q.label, category: q.category });
       if(guardAuth(res)) return;
       if(!res.ok) throw new Error(res.error || 'خطأ');
-      toast('انسجّل «' + q.label + '» ✓ ⚡');
+      toast(res.pending ? 'انحفظ بالجهاز؛ ' + (res.error || 'بانتظار المزامنة') : 'انسجّل «' + q.label + '» ✓ ⚡', !!res.error);
       sndSad();
       await loadMonth(state.month);
     }catch(err){ toast('ما انسجّل: ' + err.message, true); }
@@ -4398,52 +4475,140 @@ $('btnAddExp').onclick = async () => {
     if(guardAuth(res)) return;
     if(!res.ok) throw new Error(res.error || 'خطأ');
     $('expAmount').value=''; $('expDesc').value='';
-    toast('انحفظ المصروف ✓');
+    toast(res.pending ? 'انحفظ بالجهاز؛ ' + (res.error || 'بانتظار المزامنة') : 'انحفظ المصروف ✓', !!res.error);
     sndSad();
     try{ holmesReact('expense'); }catch(_){}
     if(month === state.month){ await loadMonth(state.month); }
   }catch(err){
-    if(isNetErr(err.message)){
-      /* ماكو نت — نحفظه بطابور الجهاز وينرفع تلقائياً من يرجع الاتصال */
-      offlineAdd({ month, date, amount, desc: payload.desc, category: payload.category });
-      $('expAmount').value=''; $('expDesc').value='';
-      toast('ماكو نت — انحفظ بالجهاز وينرفع من يرجع الاتصال ⏳');
-      if(month === state.month) renderExpenseList();
-    }else{
-      toast('ما انحفظ: ' + err.message, true);
-    }
+    toast('ما انحفظ؛ مدخلاتك بعدها موجودة: ' + err.message, true);
   }
   finally{ loading(false); }
 };
 
 /* ---------- رفع طابور الأوفلاين ---------- */
 let offlineFlushing = false;
+const sameOwner = owner => {
+  const active = offlineOwner();
+  return !!active && active.userId === owner.userId && active.hh === owner.hh;
+};
+async function sendQueuedExpense(q, owner){
+  if(!sameOwner(owner)) return { ok:false, stale:true };
+  const epoch = sessionEpoch;
+  try{
+    const { data, error } = await sb.rpc('add_expense_once', {
+      p_request_id:q.qid, p_user_id:owner.userId, p_household:owner.hh,
+      p_month:q.month, p_date:q.date, p_amount:q.amount,
+      p_descr:q.desc||'', p_category:q.category||'', p_debt_account:q.debtAccount||''
+    });
+    if(epoch !== sessionEpoch || !sameOwner(owner)) return { ok:false, stale:true };
+    if(error) return rpcFail(error);
+    return { ok:true, data };
+  }catch(error){ return { ok:false, error:error.message || 'تعذّر الاتصال' }; }
+}
+async function settleQueuedExpense(q, owner){
+  const res = await sendQueuedExpense(q, owner);
+  if(res.stale || !sameOwner(owner)) return res;
+  try{
+    if(res.ok) offlineRemove(q.qid, owner);
+    else if(!res.authFail && !isNetErr(res.error))
+      offlineWrite({ ...q, status:'failed', error:res.error }, owner);
+  }catch(_){
+    // A committed request retained locally is safe to retry with the same UUID.
+    return { ok:false, error:'تعذّر تحديث الطابور بالجهاز. محفوظ لإعادة المحاولة.' };
+  }
+  return res;
+}
+const expenseSubmissions = new Map();
+async function submitExpense(p){
+  const key = JSON.stringify([offlineOwner(),p]);
+  if(expenseSubmissions.has(key)) return expenseSubmissions.get(key);
+  const pending = persistAndSendExpense(p);
+  expenseSubmissions.set(key,pending);
+  try{ return await pending; }finally{ expenseSubmissions.delete(key); }
+}
+async function persistAndSendExpense(p){
+  const owner = offlineOwner();
+  if(!owner) return { ok:false, authFail:true, error:'الدخول مطلوب' };
+  if(!state.ready && navigator.onLine) return { ok:false, error:'انتظر تحميل الفترة قبل تسجيل المصروف' };
+  const qid = offlineAdd({ month:p.month, date:p.date, amount:p.amount,
+    desc:p.desc||'', category:p.category||'', debtAccount:p.debtAccount||'' }, owner);
+  const q = offlineList(owner).find(x => x.qid === qid) || {
+    qid, month:p.month, date:p.date, amount:p.amount, desc:p.desc||'', category:p.category||'', debtAccount:p.debtAccount||''
+  };
+  const res = await settleQueuedExpense(q, owner);
+  if(res.stale || !sameOwner(owner)) return { ok:false, stale:true };
+  // Durable local acceptance is distinct from server acceptance. Do not ask users to re-enter it.
+  return res.ok ? res : { ok:true, pending:true, error:res.error };
+}
 async function flushOffline(){
-  if(offlineFlushing || !session) return;
-  const list = offlineList();
-  if(!list.length) return;
+  const owner = offlineOwner();
+  if(offlineFlushing || !owner) return;
   offlineFlushing = true;
   let sent = 0;
   try{
-    for(const q of list){
-      const res = await apiPost({ action:'addExpense', month:q.month, date:q.date, amount:q.amount, desc:q.desc||'', category:q.category||'' });
-      if(res.ok){ offlineRemove(q.qid); sent++; }
-      else if(res.authFail || isNetErr(res.error)) break;          // نوقف ونحاول بعدين
-      else { offlineRemove(q.qid); toast('مصروف معلّق انرفض: ' + res.error, true); }  // رفض حقيقي (مثلاً شهر مقفل)
+    for(const q of offlineList(owner)){
+      if(!sameOwner(owner)) break;
+      if(q.status === 'failed') continue;
+      const res = await settleQueuedExpense(q, owner);
+      if(res.ok) sent++;
+      else if(res.stale || res.authFail || isNetErr(res.error)) break;
     }
-  }catch(_){ /* نحاول بالمرة الجاية */ }
+    if(sameOwner(owner)){
+      renderExpenseList();
+      if(sent){ toast('انرفعت ' + sent + ' مصاريف معلّقة ✓'); await loadMonth(state.month); }
+    }
+  }catch(err){ if(sameOwner(owner)) toast('تعذّر تحديث الطابور: ' + err.message, true); }
   finally{ offlineFlushing = false; }
-  if(sent){
-    toast('انرفعت ' + sent + ' مصاريف كانت معلّقة ✓ ☁️');
-    try{ await loadMonth(state.month); }catch(_){}
-  }
 }
-window.addEventListener('online', () => { flushOffline(); });
+window.addEventListener('online', async () => {
+  if(!session) return;
+  await loadMonth(state.month);
+  flushOffline();
+});
 window.removeOffline = async (qid) => {
-  if(!(await confirmDel('تحذف هذا المصروف المعلّق؟', 'بعده ما انرفع للسيرفر — ينحذف من جهازك بس.'))) return;
-  offlineRemove(qid);
-  renderExpenseList();
-  toast('انحذف من الطابور ✓');
+  const owner = offlineOwner();
+  if(!owner || !(await confirmDel('تحذف النسخة المحلية من هذا المصروف؟', 'إذا وصل للسيرفر قبل انقطاع الرد، يبقى بالسجل هناك.'))) return;
+  if(!sameOwner(owner)) return;
+  try{ offlineRemove(qid, owner); renderExpenseList(); }
+  catch(err){ toast('ما انحذف: ' + err.message, true); }
+};
+window.retryOffline = async qid => {
+  const owner = offlineOwner();
+  if(!owner) return;
+  const q = offlineList(owner).find(x => x.qid === qid);
+  if(!q) return;
+  const retry = async item => {
+    if(!sameOwner(owner)) return;
+    try{
+      offlineWrite({ ...item, status:'pending', error:'' }, owner);
+      const res = await settleQueuedExpense(item, owner);
+      if(!sameOwner(owner)) return;
+      toast(res.ok ? 'انرفع المصروف ✓' : 'بقى محفوظ بالجهاز: ' + (res.error||'حاول لاحقاً'), !res.ok);
+      modalClose(); renderExpenseList();
+      if(res.ok) await loadMonth(state.month);
+    }catch(err){ toast('ما انحفظ التعديل: ' + err.message, true); }
+  };
+  if(q.status !== 'failed') return retry(q);
+  modalOpen(`<h2>تصحيح المصروف المعلّق</h2>
+    <label for="oqMonth">الفترة</label><input id="oqMonth" type="month" value="${esc(q.month)}">
+    <label for="oqDate">التاريخ</label><input id="oqDate" type="date" value="${esc(q.date)}">
+    <label for="oqAmount">المبلغ</label><input id="oqAmount" value="${esc(q.amount)}" inputmode="decimal">
+    <label for="oqDesc">الوصف</label><input id="oqDesc" value="${esc(q.desc||'')}">
+    <label for="oqCat">التصنيف (اختياري)</label><input id="oqCat" value="${esc(q.category||'')}">
+    <button type="button" class="btn" id="oqRetry">حفظ وإعادة المحاولة</button>`);
+  $('oqRetry').onclick = () => {
+    const amount = num($('oqAmount').value), month = $('oqMonth').value, date = $('oqDate').value;
+    if(!amount || !month || !date) return toast('دخّل المبلغ والفترة والتاريخ', true);
+    retry({ ...q, amount, month, date, desc:$('oqDesc').value.trim(), category:$('oqCat').value.trim() });
+  };
+};
+window.exportLegacyQueue = async () => {
+  if(!(await confirmDel('تنزّل نسخة الطابور القديم؟', 'ما نعرف أي حساب يملكه. راجعه بنفسك قبل تسجيل أي مصروف؛ ما راح نرفعه أو نمسحه تلقائياً.', 'تنزيل نسخة'))) return;
+  const raw = LS.get(OFFLINE_KEY);
+  if(!raw) return;
+  const url = URL.createObjectURL(new Blob([raw], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'legacy-expenses.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 /* ---------- سلفة الفترة الماضية: من مخصص أي تصنيف تنخصم ----------
