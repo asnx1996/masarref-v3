@@ -9,8 +9,8 @@
 (function(){
   /* ---------- الثيمين الجديدين + الخط ---------- */
   Object.assign(APPEARANCE_THEMES, {
-    pocky:      { name:'بوكي ٢٠٢٧', en:'Pocky 2027', note:'أخضر الجيب وذهبي العملة', noteEn:'Pocket green, coin gold', background:'solid', accent:'#0D6E5F' },
-    pockynight: { name:'بوكي ليلي', en:'Pocky night', note:'نفس الجيب بضوّة الليل', noteEn:'The same pocket after dark', background:'solid', accent:'#1B8A76', dark:true }
+    pocky:      { name:'بوكي ٢٠٢٧', en:'Pocky 2027', note:'أبيض هادي ولمسة خضرا', noteEn:'Calm white, a touch of green', background:'solid', accent:'#2A7563' },
+    pockynight: { name:'بوكي ليلي', en:'Pocky night', note:'نفس الهدوء بالليل', noteEn:'The same calm after dark', background:'solid', accent:'#2F7F6C', dark:true }
   });
   ['pocky','pockynight'].forEach(id => {
     PALETTES[id] = makePal(APPEARANCE_THEMES[id].name, APPEARANCE_THEMES[id].accent, '#E0A03A', '#1F8A5B', '#D2453D');
@@ -21,6 +21,14 @@
     LS.set('mas_palette', document.body.classList.contains('dark') ? 'pockynight' : 'pocky');
     LS.set('mas_font', 'alexandria');
     LS.set('mas_ui27', '1');
+  }
+
+  /* الشكل الهادي: مرة وحدة بكل جهاز نطفي الخلفيات المرسومة وهالة المؤشر وشيرلوك.
+     ثلاثتهن يرجعن من الإعدادات ← المظهر، وبعدها ما نلمسهن. */
+  if(LS.get('mas_calm') !== '1'){
+    LS.set('mas_background', 'solid'); LS.set('mas_curglow', 'off'); LS.set('mas_holmes', 'off');
+    try{ GLOW_ON = false; HOLMES_ON = false; holmesRefresh(); }catch(_){}
+    LS.set('mas_calm', '1');
   }
 
   /* يشتغل ويّا app.js اللي بيه state.ready واللي قبله */
@@ -57,10 +65,6 @@
   ];
   const iconFor = name => { const r = RULES.find(x => x[0].test(name || '')); return G[r ? r[1] : 'wallet']; };
   const gic = name => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${iconFor(name)}</svg>`;
-  /* ألوان الأوراق — كل تصنيف ياخذ لون ثابت حسب ترتيبه بالميزانية */
-  const NOTES = ['#E8B04A','#7DB6E8','#F0876A','#8FCB7F','#C79BE0','#4FC0B0','#F0A3B8','#B9B26A'];
-  const noteOf = name => { const l = ((state.budget && state.budget.categories) || []).filter(c => c.type !== 'save'); const i = l.findIndex(c => c.name === name); return NOTES[(i < 0 ? 7 : i) % NOTES.length]; };
-
   /* ---------- الهيدر ---------- */
   const head = document.querySelector('.head-top');
   head.insertBefore($('periodBar'), document.querySelector('.head-actions'));
@@ -69,7 +73,28 @@
   const MOON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.500 8.500 0 0 1 9.700 4a8.500 8.500 0 1 0 10.300 10.300z"/></svg>';
   const paintTog = () => { const d = document.body.classList.contains('dark'); tog.innerHTML = d ? SUN : MOON; tog.setAttribute('aria-label', d ? L('الوضع الفاتح','Light mode') : L('الوضع الليلي','Night mode')); };
   tog.onclick = () => { applyPalette(document.body.classList.contains('dark') ? 'pocky' : 'pockynight'); paintTog(); if($('tab-settings').classList.contains('active')) renderSettings(); };
-  document.querySelector('.head-actions').append(tog);
+  /* ---------- الشروحات: تشتغل وتنطفي من «؟» أو من الإعدادات ---------- */
+  let tips = LS.get('mas_tips') === 'on';
+  const tipBtn = el('button', 'h-btn', '؟'); tipBtn.type = 'button'; tipBtn.id = 'btnTips';
+  if(LANG.cur === 'en') tipBtn.textContent = '?';
+  tipBtn.setAttribute('aria-label', L('الشروحات والتفاصيل','Explanations and details')); tipBtn.title = L('الشروحات والتفاصيل','Explanations and details');
+  function paintTips(){
+    document.body.classList.toggle('no-tips', !tips);
+    tipBtn.setAttribute('aria-pressed', tips);
+    const t = $('tipsToggle'); if(t) t.checked = tips;
+    shortNotes();
+  }
+  function setTips(on){ tips = !!on; LS.set('mas_tips', tips ? 'on' : 'off'); paintTips(); toast(tips ? L('اشتغلت الشروحات','Explanations on') : L('انطفت الشروحات','Explanations off')); }
+  tipBtn.onclick = () => setTips(!tips);
+  /* سطر «المتاح = ...» تحت كل تصنيف: الرقم بس، والمعادلة كاملة ويّا الشروحات. التحذير يبقى دائماً */
+  function shortNotes(){
+    document.querySelectorAll('.cat-carry').forEach(n => {
+      if(n.dataset.full == null){ n.dataset.full = n.textContent; n.classList.toggle('bad', n.textContent.includes('⚠')); }
+      const full = n.dataset.full, save = !!n.closest('#saveRows');
+      n.textContent = tips || n.classList.contains('bad') ? full : save ? '' : full.split('\n')[0].split(' = ')[0];
+    });
+  }
+  document.querySelector('.head-actions').append(tipBtn, tog);
   const _applyDark = applyDark;
   applyDark = function(){ _applyDark(); paintTog(); drawPace(); };
 
@@ -81,7 +106,7 @@
   const stats = [...document.querySelectorAll('.head-stats .hstat')];
   $('heroNum').append(stats[0]); $('heroStats').append(stats[1], stats[2]);
   document.querySelector('.head-stats').remove();
-  const pockHead = el('div', 'sec', '<h2>جيوبك</h2><span id="pockSum"></span>');
+  const pockHead = el('div', 'sec', '<h2>الباقي بكل جيب</h2>');
   const envWrap = $('envList').parentElement, sumWrap = $('summaryCard').parentElement;
   envWrap.prepend(pockHead);
   $('ovSeg').hidden = true;
@@ -132,33 +157,29 @@
   const paceObs = new ResizeObserver(() => { const w = $('pacePlot').clientWidth; if(w !== lastW){ lastW = w; drawPace(); } });
   paceObs.observe($('pacePlot'));
 
-  /* ---------- الجيب: نلبّس ظرف render() ورقة نقدية تطلع حسب الباقي ---------- */
+  /* العملة مكتوبة بالملخص فوق — الصفوف والبطاقات تاخذ الرقم بس */
+  const bare = t => t.replace(/\s*(د\.ع|IQD)\s*/g, ' ').trim();
+
+  /* ---------- الجيب: أيقونة واسم، الباقي، وشريط الصرف ---------- */
   function dressPockets(){
-    const cats = ((state.budget && state.budget.categories) || []).filter(c => c.type !== 'save');
     document.querySelectorAll('#envList > .env').forEach(env => {
       const nm = env.querySelector('.env-name'), top = env.querySelector('.env-top'), l = env.querySelector('.env-left');
-      if(!nm || env.querySelector('.pk-slot')) return;
-      const name = nm.firstChild.textContent.trim();
-      const over = !!env.querySelector('.env-left.over'), bar = env.querySelector('.bar i');
-      const left = over ? 0 : Math.max(0, 100 - (parseFloat(bar.style.width) || 0));
+      if(!nm || env.querySelector('.pk-body')) return;
+      const over = l.classList.contains('over'), used = parseFloat(env.querySelector('.bar i').style.width) || 0;
       env.classList.toggle('is-over', over);
-      env.classList.toggle('is-low', !over && left <= 20);
-      env.style.setProperty('--note', noteOf(name));
-      env.style.setProperty('--out', left / 100);
-      const slot = el('div', 'pk-slot', `<div class="pk-note"><i></i><b>${left}${L('٪','%')}</b></div>`);
-      slot.setAttribute('aria-hidden', 'true');
-      const body = el('div', 'pk-body');
-      const host = env.querySelector('.env-head') || env;
-      body.append(...[...host.childNodes]);
-      top.prepend(el('span', 'pk-ic', gic(name)));
+      env.classList.toggle('is-done', !over && used >= 100);
+      env.classList.toggle('is-low', !over && used >= 80 && used < 100);
+      top.prepend(el('span', 'pk-ic', gic(nm.firstChild.textContent.trim())));
       /* ممكن المترجم سبقنا على هاي العقدة */
-      if(EN) l.textContent = l.textContent.replace(/^Left /, 'باقي ').replace(/^Over /, 'تجاوز ');
-      l.innerHTML = over ? (l.textContent.startsWith('تجاوز') ? `<small>تجاوز</small> ${esc(l.textContent.replace('تجاوز ', ''))}` : esc(l.textContent)) : `<small>باقي</small> ${esc(l.textContent.replace('باقي ', ''))}`;
-      host.append(slot, body);
+      const txt = l.textContent.trim(), m = txt.match(/^(?:باقي|Left|تجاوز|Over)\s+(.+)$/);
+      if(m) l.innerHTML = (over ? `<small>${L('تجاوز','Over')}</small> ` : '') + esc(bare(m[1]));
+      const cap = env.querySelector('.env-sub span:last-child'), c = cap && cap.textContent.match(/^(?:المتاح|Available)\s+(.+)$/);
+      if(c) cap.textContent = L('من ','of ') + bare(c[1]);
+      const body = el('div', 'pk-body'), host = env.querySelector('.env-head') || env;
+      body.append(...[...host.childNodes]); host.append(body);
       const fix = env.querySelector('.env-fix');
       if(fix){ fix.title = fix.textContent.replace(EMO, ''); fix.textContent = 'غطّيه من صندوق'; }
     });
-    $('pockSum').textContent = cats.length && state._dash ? L('صرفت ' + fmt(state._dash.realSpending) + ' من ' + fmt(state._dash.totalAvail), 'Spent ' + cash(state._dash.realSpending) + ' of ' + cash(state._dash.totalAvail)) : '';
   }
 
   /* ---------- اللوحات الثلاث تحت الجيوب ---------- */
@@ -174,10 +195,10 @@
     box.onclick = null;
     box.innerHTML =
       sec('آخر الحركات', '', recent.length ? recent.map(e => expRowHtml(e, sv)).join('') : '<p class="none">ماكو مصاريف بهاي الفترة. سجّل أول مصروف من زر الإضافة.</p>', "gotoTab('tab-add')", 'كل الحركات') +
-      sec('صناديق الادخار', funds.length ? fmt(state._fundTotal || 0) : '', funds.length ? funds.map(f => {
+      sec('صناديق الادخار', funds.length ? fmt(state._fundTotal || 0) : '', funds.length ? funds.slice(0, 5).map(f => {
         const pct = f.goal > 0 ? Math.max(0, Math.min(100, Math.round(f.bal / f.goal * 100))) : 0, done = f.goal > 0 && f.bal >= f.goal;
-        return `<button type="button" class="fundrow" onclick="gotoFunds()"><span class="rwrap">${ring(pct, done)}<b>${f.goal > 0 ? (done ? ic('check') : pct + L('٪','%')) : '—'}</b></span><span class="fr-t"><b>${esc(f.name)}</b><small>${done ? 'وصل الهدف' : f.goal > 0 ? 'باقي ' + fmt(f.goal - f.bal) : 'بلا هدف'}</small></span><b class="fr-a">${amt(f.bal)}</b></button>`; }).join('') : '<p class="none">ماكو صناديق بعد. ضيف أول صندوق من الميزانية.</p>', funds.length ? 'gotoFunds()' : "gotoTab('tab-budget')", funds.length ? 'سحب أو إيداع' : 'افتح الميزانية') +
-      (BILLS_ON ? sec('الفواتير', billsItems.length ? (due > 0 ? 'باقي ' + fmt(due) : 'كلها مدفوعة') : '', bills.length ? bills.map(b => `<div class="billrow${b.paid ? ' paid' : ''}"><button type="button" class="tick" aria-pressed="${!!b.paid}" aria-label="${b.paid ? L('رجّعها غير مدفوعة','Mark unpaid') : L('أشّرها مدفوعة','Mark paid')}: ${esc(b.name)}" onclick="toggleBill('${b.id}',${!b.paid})">${b.paid ? ic('check') : ''}</button><span class="fr-t"><b>${esc(b.name)}</b>${b.dueDay ? `<small>يوم ${b.dueDay}</small>` : ''}</span><b class="fr-a">${amt(b.amount)}</b></div>`).join('') : '<p class="none">ماكو فواتير هالشهر.</p>', "gotoTab('tab-bills')", 'إدارة الفواتير') : '');
+        return `<button type="button" class="fundrow" onclick="gotoFunds()"><span class="rwrap">${ring(pct, done)}<b>${f.goal > 0 ? (done ? ic('check') : pct + L('٪','%')) : '—'}</b></span><span class="fr-t"><b>${esc(f.name)}</b></span><b class="fr-a">${amt(f.bal)}</b></button>`; }).join('') : '<p class="none">ماكو صناديق بعد. ضيف أول صندوق من الميزانية.</p>', funds.length ? 'gotoFunds()' : "gotoTab('tab-budget')", funds.length ? 'كل الصناديق' : 'افتح الميزانية') +
+      (BILLS_ON && billsItems.length ? sec('الفواتير', billsItems.length ? (due > 0 ? 'باقي ' + fmt(due) : 'كلها مدفوعة') : '', bills.length ? bills.map(b => `<div class="billrow${b.paid ? ' paid' : ''}"><button type="button" class="tick" aria-pressed="${!!b.paid}" aria-label="${b.paid ? L('رجّعها غير مدفوعة','Mark unpaid') : L('أشّرها مدفوعة','Mark paid')}: ${esc(b.name)}" onclick="toggleBill('${b.id}',${!b.paid})">${b.paid ? ic('check') : ''}</button><span class="fr-t"><b>${esc(b.name)}</b>${b.dueDay ? `<small>يوم ${b.dueDay}</small>` : ''}</span><b class="fr-a">${amt(b.amount)}</b></div>`).join('') : '<p class="none">ماكو فواتير هالشهر.</p>', "gotoTab('tab-bills')", 'إدارة الفواتير') : '');
   };
   const _renderBills = renderBills;
   renderBills = function(){ _renderBills(); tidy(); if(dash.classList.contains('active')) renderDashView(); };
@@ -185,10 +206,11 @@
   /* ---------- صف الحركة: أيقونة التصنيف بلونه ---------- */
   const _row = expRowHtml;
   expRowHtml = function(e, sv){
-    const t = el('div', '', _row(e, sv)), k = kindOf(e, sv), dot = t.querySelector('.cat-dot');
-    if(k === 'spend'){ dot.innerHTML = gic(e.category); dot.style.setProperty('--note', noteOf(e.category)); dot.classList.add('tint'); }
+    const t = el('div', '', _row(e, sv)), k = kindOf(e, sv), tag = KIND_UI[k] ? KIND_UI[k].tag : '', dot = t.querySelector('.cat-dot');
+    if(k === 'spend'){ dot.innerHTML = gic(e.category); }
     else dot.innerHTML = ic(/xfer/.test(k) ? 'swap' : /adv|rep/.test(k) ? 'clock' : 'bank');
-    t.querySelector('.meta').innerHTML = `<span class="m-date">${esc(shortDate(e.date))} · </span>${esc([e.category, e.by].filter(Boolean).join(' · '))}${KIND_UI[k] ? KIND_UI[k].tag : ''}`;
+    t.querySelector('.meta').innerHTML = `<span class="m-date">${esc(shortDate(e.date))} · </span>${esc(e.category || L('بلا تصنيف','No category'))}${e.by ? `<span class="m-by"> · ${esc(e.by)}</span>` : ''}${tag && !(e.desc || '').includes(tag.replace(' · ', '')) ? tag : ''}`;
+    const am = t.querySelector('.amt'); am.textContent = bare(am.textContent);
     return t.innerHTML;
   };
   /* عناوين الأيام بسجل الحركات */
@@ -208,8 +230,10 @@
   /* ---------- الإيموجي اللي بأول العناوين الثابتة ينشال (أسماءك ما تنلمس) ---------- */
   const EMO = /^[\s\u{2190}-\u{2BFF}\u{1F000}-\u{1FAFF}\u{FE0F}\u{200D}]+/u;
   function tidy(){
-    main.querySelectorAll('h2,label,.bl-stat>span:first-child,.goal-line>span:first-child,.fund-name,.bl-verdict,.env-carry').forEach(n => { const t = n.firstChild; if(t && t.nodeType === 3 && EMO.test(t.data)) t.data = t.data.replace(EMO, ''); });
+    main.querySelectorAll('h2,label,.bl-stat>span:first-child,.goal-line>span:first-child,.fund-name,.bl-verdict,.env-carry,.chip-btn,.bm-chip,.st-lbl,.set-sec,.goal-lbl').forEach(n => { const t = n.firstChild; if(t && t.nodeType === 3 && EMO.test(t.data)) t.data = t.data.replace(EMO, ''); });
     main.querySelectorAll('.save-head').forEach(n => { const t = n.firstChild; if(t && t.nodeType === 3) t.data = L('صناديق الادخار','Savings funds'); });
+    const fx = $('fixInfo'); if(fx) fx.classList.toggle('calm', !!(state.budget && state.budget.fixedDate));
+    shortNotes();
     document.querySelectorAll('#saveList .fund').forEach(f => { f.querySelectorAll('.bar i').forEach(i => i.style.removeProperty('background')); });
   }
 
@@ -251,7 +275,8 @@
   nav.append(plus, more);
   const MORE = { 'tab-bills':'الفواتير الشهرية', 'tab-recon':'عدّ فلوسك وقارنها', 'tab-ledger':'كل حساب وحركاته', 'tab-audit':'تأكد من الأرصدة', 'tab-settings':'الشكل والعائلة والنسخ' };
   more.onclick = () => {
-    modalOpen('<h2>المزيد</h2><div class="moregrid">' + Object.keys(MORE).filter(t => q(t).style.display !== 'none').map(t => `<button type="button" onclick="modalClose();gotoTab('${t}')">${q(t).querySelector('svg').outerHTML}<b>${q(t).textContent.trim()}</b><small>${MORE[t]}</small></button>`).join('') + `</div><button type="button" class="btn ghost" id="moreOut">خروج</button>`);
+    modalOpen('<h2>المزيد</h2><div class="moregrid">' + Object.keys(MORE).filter(t => q(t).style.display !== 'none').map(t => `<button type="button" onclick="modalClose();gotoTab('${t}')">${q(t).querySelector('svg').outerHTML}<b>${q(t).textContent.trim()}</b><small>${MORE[t]}</small></button>`).join('') + `</div><div class="set-toggle"><span class="st-lbl">${L('الشروحات والتفاصيل','Explanations and details')}</span><label class="switch"><input type="checkbox" id="moreTips" aria-label="${L('الشروحات والتفاصيل','Explanations and details')}" ${tips ? 'checked' : ''}><span class="track"></span><span class="knob"></span></label></div><button type="button" class="btn ghost" id="moreOut">خروج</button>`);
+    $('moreTips').onchange = e => setTips(e.target.checked);
     $('moreOut').onclick = () => $('btnLogout').click();
   };
   const _goto = gotoTab;
@@ -267,7 +292,7 @@
     const cats = (state.budget.categories || []).filter(c => c.type !== 'save');
     modalOpen(`<form id="qaForm" class="qa" autocomplete="off"><h2>مصروف جديد</h2>
       <label class="qa-amt" for="qaAmt"><input id="qaAmt" type="text" inputmode="numeric" placeholder="0" aria-label="المبلغ"><span>${esc((CURRENCIES[CURRENCY] || CURRENCIES.iqd).sym.replace('د.ع', L('د.ع','IQD')))}</span></label>
-      <div class="qa-cats" role="group" aria-label="التصنيف">${cats.map((c,i) => `<button type="button" data-i="${i}" aria-pressed="${c.name === cat}" style="--note:${noteOf(c.name)}"><i>${gic(c.name)}</i>${esc(c.name)}</button>`).join('')}</div>
+      <div class="qa-cats" role="group" aria-label="التصنيف">${cats.map((c,i) => `<button type="button" data-i="${i}" aria-pressed="${c.name === cat}"><i>${gic(c.name)}</i>${esc(c.name)}</button>`).join('')}</div>
       <p class="qa-left" id="qaLeft" aria-live="polite"></p>
       <label for="qaDesc">التفاصيل</label><input id="qaDesc" type="text" placeholder="شنو اشتريت؟" value="${esc(pre.desc || '')}">
       <label for="qaDate">التاريخ</label><input id="qaDate" type="date" value="${periodDefaultDate(state.budget, state.month)}">
@@ -315,5 +340,17 @@
   plus.onclick = () => openAdd();
   const _quick = window.useQuick;
   window.useQuick = id => { const it = quickItems.find(x => x.id === id); if(it && !quickEditing && !(it.amount > 0)) return openAdd({ desc:it.label, category:it.category }); return _quick(id); };
-  paintTog();
+  /* الإعدادات: مفتاح الشروحات أول قسم المظهر، وعنوان لكود العائلة حتى يبقى مفهوم بدون الشرح */
+  const _settings = renderSettings;
+  renderSettings = function(){
+    _settings();
+    const look = document.querySelector('#settingsBody [data-g="look"] .sa-body'), code = document.querySelector('#settingsBody .famcode');
+    if(look){
+      look.prepend(el('div', 'set-toggle', `<span class="st-lbl">${L('الشروحات والتفاصيل','Explanations and details')}</span><label class="switch"><input type="checkbox" id="tipsToggle" aria-label="${L('الشروحات والتفاصيل','Explanations and details')}" ${tips ? 'checked' : ''}><span class="track"></span><span class="knob"></span></label>`));
+      $('tipsToggle').onchange = e => setTips(e.target.checked);
+    }
+    if(code) code.before(el('label', '', L('كود العائلة','Family code')));
+    tidy();
+  };
+  paintTips(); paintTog();
 })();

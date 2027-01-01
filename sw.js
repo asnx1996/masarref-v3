@@ -1,6 +1,6 @@
 /* Immutable verified app shell. Bump CACHE and run node tools/build-shell.cjs
    whenever a shell file changes. The waiting worker still needs user activation. */
-const CACHE = 'masareef-v68';
+const CACHE = 'masareef-v69';
 // SHELL_MANIFEST_START
 const SHELL_DIGESTS = {
   "./a11y.js": "3fceeec7e3bf7bdd087ce1b405ac40195657a6f3b348608e9002a9eefb7761da",
@@ -61,7 +61,7 @@ const SHELL_DIGESTS = {
   "./fonts/tajawal/latin-6.woff2": "9986de5db80ec050300f1cea25d651a5779ae62b91a39b5667ac23d0c7668cbb",
   "./fonts/tajawal/latin-8.woff2": "de8f431c146ab1feb612cb7ced0842ae5c4e2f12067d13db0badeca73977200b",
   "./holmes.js": "c949018a074c7582b09848c61231a095645bd02ec83ca17bc39d47c8f369a764",
-  "./i18n.js": "1765b05342511d1f9824fc02d3e0e93a4b35d3ad04864cd87356c875af60358b",
+  "./i18n.js": "7d8223359aa8ce197ef4e39669494398c5766890441b3ec18c84eaf4fa9d3836",
   "./icon-192.png": "7fb0055011902c1d3031cd0ee3f400806d3232b781a0206b7d7a84869095dcff",
   "./icon-512-maskable.png": "ca1be066b172eac08d1a807f84be342a06f6c0e8c69019afbfe068119f386d95",
   "./icon-512.png": "98f12ba040d78c7ed6fffca91ba50c6b905ff2fed5375fc91b9fbaeee4aac359",
@@ -70,8 +70,8 @@ const SHELL_DIGESTS = {
   "./logo.svg": "7cd08b3f2105d4f00ddca5c2b070bb491593dbcd718a748bfe5ea917aaaa5cca",
   "./manifest.json": "259f3b5fbfc2903ec20ff8228fd667fc4847445a2e464e7a67a75332d8c26397",
   "./styles.css": "153a1cc625a2a9a9d071229c50932d548940ad28afc14a269cccf581260f09e8",
-  "./ui27.css": "07b61ce28588a9471858684c590b0f00245c0d6a2042cf1b3c17bd780236899d",
-  "./ui27.js": "9e343bf3b0485ce393e93665b0668c09fa4a0b9459e8e1237c833dabec06ea69",
+  "./ui27.css": "aaaeb225efa53a63933a5717d74dbbfe64a4ffebfdb633ca3cc6af1a515101a9",
+  "./ui27.js": "63d4e33b0ec34af5c9aca0f43aa5d6cf593116dd396887a0c6c9b3f01a164e8a",
   "./vendor/supabase-2.58.0.min.js": "6ecf0894c8d89aee0656713e2e4305a9a1aea6519ae0659cbadaccf4b9e3d931",
   "./voice.js": "6901119cffe245b966a902aa94ff1a8bb32bd27a86b638a7da6ce79f41f1a905"
 };

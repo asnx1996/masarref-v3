@@ -130,7 +130,7 @@ const I18N_RULES = [
    ترجمة شكل 2027 + نصوص قديمة چانت تبقى عربي بالوضع الإنكليزي
    ============================================================ */
 Object.assign(I18N, {
-  'تخطَّ إلى المحتوى':'Skip to content','جيوبك':'Your pockets','الصرف الموزون':'Even pace','باقي':'Left','تجاوز':'Over','غطّيه من صندوق':'Cover from a fund','بلا مخصص':'No allocation',
+  'تخطَّ إلى المحتوى':'Skip to content','جيوبك':'Your pockets','الباقي بكل جيب':'Left in each pocket','الصرف الموزون':'Even pace','باقي':'Left','تجاوز':'Over','غطّيه من صندوق':'Cover from a fund','بلا مخصص':'No allocation',
   'آخر الحركات':'Recent activity','كل الحركات':'All activity','وصل الهدف':'Goal reached','بلا هدف':'No goal','سحب أو إيداع':'Withdraw or deposit','إدارة الفواتير':'Manage bills','افتح الميزانية':'Open budget',
   'ماكو مصاريف بهاي الفترة. سجّل أول مصروف من زر الإضافة.':'No expenses in this period yet. Log your first one with the add button.',
   'ماكو صناديق بعد. ضيف أول صندوق من الميزانية.':'No funds yet. Add your first one from Budget.','ماكو فواتير هالشهر.':'No bills this month.','كلها مدفوعة':'All paid','هاي الفترة انتهت':'This period has ended',
