@@ -116,137 +116,6 @@ function startDeco(){
 }
 
 /* ============================================================
-   خلفية السماء — تتدرّج مع ساعة اليوم (فجر/نهار/غروب/ليل)
-   ============================================================ */
-// أوقات اليوم للباليت الفعّال (الهندسة مشتركة، التدرّج يجي من الباليت)
-function curPhases(){
-  return PHASE_GEOM.map((g,i)=>({ h:g.h, sun:g.sun, x:g.x, y:g.y, grad:activePal.phases[i] }));
-}
-function skyPhaseFor(hr){
-  const phases = curPhases();
-  for(const p of phases){
-    const [a,b] = p.h;
-    if(a < b){ if(hr >= a && hr < b) return p; }
-    else { if(hr >= a || hr < b) return p; } // يمر عبر منتصف الليل
-  }
-  return phases[phases.length-1];
-}
-let skyStarsBuilt = false, treesBuilt = false;
-function buildTrees(){
-  if(treesBuilt) return;
-  const g = document.querySelector('#skyScene .trees');
-  if(!g) return;
-  // شجرة صنوبر واحدة نكررها بأحجام ومواقع مختلفة على طول الأفق
-  const tree = (x, s, baseY) => {
-    const p = (dx,dy)=>`${(x+dx*s).toFixed(1)},${(baseY+dy*s).toFixed(1)}`;
-    return `<path d="M${p(0,0)} L${p(3.5,0)} L${p(3,-0.75)} L${p(3.3,-0.75)} L${p(2.7,-1.6)} L${p(3,-1.6)} L${p(2.4,-2.5)} L${p(2,-2.5)} L${p(1.4,-1.6)} L${p(1.7,-1.6)} L${p(1.1,-0.75)} L${p(1.4,-0.75)} L${p(0.9,0)} Z"/>`;
-  };
-  let html = '';
-  for(let i=0;i<26;i++){
-    const x = 10 + i*56 + (Math.random()*20-10);
-    const s = 7 + Math.random()*6;
-    const y = 472 + Math.random()*4;
-    html += tree(x, s, y);
-  }
-  g.innerHTML = html;
-  treesBuilt = true;
-}
-function buildStars(){
-  if(skyStarsBuilt) return;
-  const box = $('skyStars');
-  if(!box) return;
-  let html = '';
-  for(let i=0;i<40;i++){
-    const x = Math.random()*100, y = Math.random()*62, d = (Math.random()*3).toFixed(1), s = (1+Math.random()*1.6).toFixed(1);
-    html += `<span class="star" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d}s"></span>`;
-  }
-  box.innerHTML = html;
-  skyStarsBuilt = true;
-}
-/* ============================================================
-   ثيمات الفصول — «تلقائي» يتبع ساعة اليوم، وباقي الثيمات ثابتة.
-   التدرّجات والجبال تجي من الباليت الفعّال (activePal) حتى تنسجم.
-   ============================================================ */
-// يبني ثيم فصل للباليت الفعّال (التدرّج من الباليت، الهندسة مشتركة)
-function curSeasonTheme(key){
-  const meta = SEASON_META[key];
-  if(!meta || !activePal.seasons[key]) return null;
-  return {
-    grad: activePal.seasons[key],
-    body: meta.body, x: meta.x, y: meta.y,
-    /* الخلفيات المعتمة (ليل/شفق/فجر) تاخذ جبال الليل — الجبال النهارية
-       فوق سماء غامقة تطلع كأنها تلمع لحالها */
-    mtn: ((typeof DARK_SEASONS !== 'undefined' && DARK_SEASONS.has(key)) || key === 'night')
-           ? activePal.mtnNight : activePal.mtnDay,
-    particles: meta.particles,
-    aurora: !!meta.aurora
-  };
-}
-
-let skySeason = LS.get('mas_season') || 'auto';
-let particlesKind = null;
-function buildParticles(kind){
-  const box = $('skyParticles');
-  if(!box) return;
-  if(particlesKind === kind) return;   // ما نعيد البناء بلا داعي
-  particlesKind = kind;
-  if(!kind){ box.innerHTML = ''; return; }
-  let html = '';
-  for(let i=0;i<26;i++){
-    const left = (Math.random()*100).toFixed(1);
-    const dur = (7 + Math.random()*9).toFixed(1);
-    const delay = (Math.random()*10).toFixed(1);
-    const drift = (Math.random()*90 - 45).toFixed(0);
-    const sc = (0.6 + Math.random()*0.8).toFixed(2);
-    html += `<i class="${kind}" style="left:${left}%;animation-duration:${dur}s;animation-delay:-${delay}s;--drift:${drift}px;scale:${sc}"></i>`;
-  }
-  box.innerHTML = html;
-}
-function setSeason(s){
-  skySeason = s;
-  LS.set('mas_season', s);
-  updateSky();
-}
-function updateSky(){
-  const sky = $('sky'), bodyEl = $('skyBody');
-  if(!sky || !bodyEl) return;
-  if(typeof currentBackground === 'function' && currentBackground() !== 'landscape'){
-    document.body.classList.remove('sky-on');
-    return;
-  }
-  document.body.classList.add('sky-on');
-  buildStars();
-  buildTrees();
-
-  const th = (skySeason === 'auto') ? null : curSeasonTheme(skySeason);
-  let grad, isSun, x, y, mtn, parts, aur;
-
-  if(!th){
-    const p = skyPhaseFor(new Date().getHours());
-    grad = p.grad; isSun = p.sun; x = p.x; y = p.y;
-    mtn = p.sun ? activePal.mtnDay : activePal.mtnNight;
-    parts = null; aur = false;
-  }else{
-    grad = th.grad; isSun = th.body !== 'moon'; x = th.x; y = th.y;
-    mtn = th.mtn; parts = th.particles; aur = th.aurora;
-  }
-
-  sky.style.background = grad;
-  sky.classList.toggle('is-sun', isSun);
-  sky.classList.toggle('is-moon', !isSun);
-  bodyEl.style.left = x + '%';
-  bodyEl.style.top = y + '%';
-  bodyEl.style.transform = 'translateX(-50%)';
-  sky.style.setProperty('--mtn1', mtn[0]);
-  sky.style.setProperty('--mtn2', mtn[1]);
-  sky.style.setProperty('--mtn3', mtn[2]);
-  sky.style.setProperty('--mtn4', mtn[3]);
-  buildParticles(parts);
-  /* شرائط الشفق — طبقة CSS ما تنبني إلا وقت الحاجة، وتنطفي بغيرها */
-  sky.classList.toggle('has-aurora', !!aur);
-}
-
-/* ============================================================
    عمق خفيف بالماوس (Apple-style) — كمبيوتر فقط
    ============================================================ */
 function initDepth(){
@@ -260,14 +129,6 @@ function initDepth(){
     if(raf) return;
     raf = requestAnimationFrame(() => {
       raf = null;
-      // الخلفية (الشمس/القمر) تتحرك أبطأ = عمق
-      const sb = $('skyBody');
-      if(sb) sb.style.transform = `translateX(-50%) translate(${tx*-18}px, ${ty*-12}px)`;
-      // طبقات الجبال والأشجار — كل طبقة تتحرك بمقدار مختلف (parallax)
-      document.querySelectorAll('#skyScene [data-depth]').forEach(el => {
-        const d = parseFloat(el.dataset.depth) || 0;
-        el.style.transform = `translate(${tx*d}px, ${ty*d*0.4}px)`;
-      });
       // الكروت المعلّمة depth تميل ميلان خفيف جداً (نستثني sum-card — يتكفّل بيها initAmbient بالميلان)
       document.querySelectorAll('.tab.active .depth:not(.sum-card)').forEach((el, i) => {
         const k = 1 + (i % 3) * 0.35;
@@ -426,7 +287,7 @@ function ctxCatalogue(){
       id: 'tab:' + b.dataset.tab,
       ic: ((b.querySelector('.ic') || {}).textContent || '•').trim(),
       /* نص الزر بلا الأيقونة — الأيقونة بـspan والاسم عقدة نص عارية */
-      label: [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(),
+      label: b.textContent.trim(),
       active: b.classList.contains('active'),
       run: () => gotoTab(b.dataset.tab)
     }));

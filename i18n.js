@@ -70,7 +70,7 @@ const I18N = {
   '🎨 غيّر شكل الساعة':'🎨 Change clock style',
   'فواتيري':'My Bills','🧾 فواتير الشهر':'🧾 This month\'s bills','➕ إضافة فاتورة':'➕ Add a bill','اسم الفاتورة':'Bill name','يوم الاستحقاق (اختياري)':'Due day (optional)','⧉ انسخ الشهر الماضي':'⧉ Copy last month','إضافة':'Add',
   'إجمالي الفواتير':'Total bills','✓ المدفوع':'✓ Paid','⏳ الباقي عليك':'⏳ Still owed','💵 الباقي للصرف عندك':'💵 Your left to spend',
-  '🧾 أظهر تبويب «فواتيري»':'🧾 Show the "My Bills" tab','🌤 ثيم الخلفية (الفصول)':'🌤 Background theme (seasons)',
+  '🧾 أظهر تبويب «فواتيري»':'🧾 Show the "My Bills" tab',
   'المطابقة':'Reconcile','🧮 أظهر تبويب «المطابقة»':'🧮 Show the "Reconcile" tab',
   '✍️ سجّل جردة اليوم':'✍️ Record today\'s count',
   'عدّ فلوسك الفعلية اللي بإيدك وسجّلها هنا — نقارنها ويا رصيد النظام. لو طلع نقص، معناها أكو مصاريف نسيت تسجّلها.':'Count the actual money you have and record it here — we compare it with the system balance. A shortfall means some expenses were never logged.',
@@ -89,7 +89,7 @@ const I18N = {
   'تعديل السحب ✎':'Edit withdrawal ✎','تعديل القرض ✎':'Edit loan ✎','حفظ التعديل':'Save changes','رجوع':'Back',
   'أي تغيير هنا ينضبط تلقائياً على: رصيد الصندوق، والدين/القرض المرتبط، وتمويل التصنيف إذا موجود.':'Any change here automatically syncs the fund balance, the linked debt/loan, and the linked category funding.',
   '💸 أضف المبلغ لتصنيف مصروف (اختياري)':'💸 Add the amount to a spending category (optional)','— بلا (بس اسحب) —':'— None (just withdraw) —',
-  'مصدر الفلوس':'Money source','كل المتاح':'All available','انتغيّر الثيم ✓ 🌤':'Theme changed ✓ 🌤',
+  'مصدر الفلوس':'Money source','كل المتاح':'All available',
   '⏱ تسجيل الخروج التلقائي عند الخمول':'⏱ Auto-logout when idle','لا يطلّع أبداً':'Never','بعد دقيقتين':'After 2 minutes','بعد ٥ دقائق':'After 5 minutes','بعد ١٠ دقائق':'After 10 minutes','بعد ٣٠ دقيقة':'After 30 minutes','بعد ساعة':'After 1 hour',
   '💾 نسخة احتياطية كاملة (ملف)':'💾 Full backup (file)','⇄ نقل من هذا التصنيف':'⇄ Transfer from this category','إلى تصنيف':'To category','نقل':'Transfer','🔓 فك القفل':'🔓 Unlock','إقفال الشهر ✓':'Close month ✓'
 };
@@ -131,7 +131,7 @@ const I18N_RULES = [
    ============================================================ */
 Object.assign(I18N, {
   'تخطَّ إلى المحتوى':'Skip to content','جيوبك':'Your pockets','الباقي بكل جيب':'Left in each pocket','الصرف الموزون':'Even pace','باقي':'Left','تجاوز':'Over','غطّيه من صندوق':'Cover from a fund','بلا مخصص':'No allocation',
-  'آخر الحركات':'Recent activity','كل الحركات':'All activity','وصل الهدف':'Goal reached','بلا هدف':'No goal','سحب أو إيداع':'Withdraw or deposit','إدارة الفواتير':'Manage bills','افتح الميزانية':'Open budget',
+  'آخر الحركات':'Recent activity','المصاريف':'Expenses','الادخار':'Savings','الراتب وتقسيمه':'Salary and how it is split','كل الحركات':'All activity','وصل الهدف':'Goal reached','بلا هدف':'No goal','سحب أو إيداع':'Withdraw or deposit','إدارة الفواتير':'Manage bills','افتح الميزانية':'Open budget',
   'ماكو مصاريف بهاي الفترة. سجّل أول مصروف من زر الإضافة.':'No expenses in this period yet. Log your first one with the add button.',
   'ماكو صناديق بعد. ضيف أول صندوق من الميزانية.':'No funds yet. Add your first one from Budget.','ماكو فواتير هالشهر.':'No bills this month.','كلها مدفوعة':'All paid','هاي الفترة انتهت':'This period has ended',
   'الرئيسية':'Home','الحركات':'Activity','الفواتير':'Bills','المطابقة':'Reconcile','الدفتر':'Ledger','التدقيق':'Audit','المزيد':'More','مصروف جديد':'New expense','سجّل المصروف':'Log expense',

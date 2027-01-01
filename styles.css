@@ -144,7 +144,6 @@
     -webkit-font-smoothing:antialiased;
     letter-spacing:-.1px;
   }
-  body.sky-on{background:transparent}
 
   /* ---------- شاشة الافتتاح (Splash) ---------- */
   /* شاشة الافتتاح — كل الحركة هنا محصورة بـtransform وopacity، يعني
@@ -197,95 +196,6 @@
     .splash-inner,#splash.leaving .splash-inner{animation:none}
   }
   @keyframes splashFade{to{opacity:0;visibility:hidden}}
-
-  /* ---------- خلفية السماء المتدرّجة (شمس/قمر/نجوم) ---------- */
-  #sky{position:fixed;inset:0;z-index:-2;overflow:hidden;transition:background 3s ease,filter .3s ease;pointer-events:none;background:var(--bg);filter:blur(var(--sky-blur,0px))}
-  #sky .sky-body{
-    position:absolute;width:120px;height:120px;border-radius:50%;
-    top:12%;left:50%;transform:translateX(-50%);
-    transition:top 3s ease,left 3s ease,background 3s ease,box-shadow 3s ease,opacity 2s ease;
-    will-change:transform;
-  }
-  #sky.is-sun .sky-body{
-    background:radial-gradient(circle at 38% 38%, #FFF6D8, #FFD24D 55%, #FFB020 100%);
-    box-shadow:0 0 70px 24px rgba(255,197,61,.55),0 0 140px 60px rgba(255,170,40,.28);
-  }
-  #sky.is-moon .sky-body{
-    background:radial-gradient(circle at 62% 38%, #FCFCF4, #DDE3EC 60%, #AEB7C6 100%);
-    box-shadow:0 0 46px 12px rgba(220,228,240,.4),inset -12px -8px 0 -2px rgba(150,160,175,.35);
-  }
-  #sky .stars{position:absolute;inset:0;opacity:0;transition:opacity 3s ease}
-  #sky .sky-scene{position:absolute;left:-4%;bottom:0;width:108%;height:52%;transition:opacity 3s ease}
-  #sky .mtn{transition:fill 3s ease}
-  #sky .mtn-far{fill:var(--mtn1,#6E7BB0);transition:fill 3s ease}
-  #sky .mtn-mid{fill:var(--mtn2,#54608F);transition:fill 3s ease}
-  #sky .mtn-near{fill:var(--mtn3,#3C466B);transition:fill 3s ease}
-  #sky .trees path{fill:var(--mtn4,#2A2E4A);transition:fill 3s ease}
-
-  /* ---------- ذرات الفصول (ثلج / بتلات / أوراق) ---------- */
-  #skyParticles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-  #skyParticles i{position:absolute;top:-6%;display:block;animation:fall linear infinite}
-  #skyParticles i.snow{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.85}
-  #skyParticles i.petal{width:9px;height:7px;border-radius:60% 20% 60% 20%;background:#F3B7A6;opacity:.9}
-  #skyParticles i.leaf{width:10px;height:8px;border-radius:70% 20% 70% 20%;background:#D98A3B;opacity:.9}
-  @keyframes fall{
-    0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}
-    10%{opacity:.95}
-    100%{transform:translateY(112vh) translateX(var(--drift,30px)) rotate(540deg);opacity:.15}
-  }
-  /* مطر: خطوط رفيعة مايلة تنزل أسرع من الثلج ولا تدور حول نفسها */
-  #skyParticles i.rain{
-    width:2px;height:16px;border-radius:2px;opacity:.55;
-    background:linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.85));
-    animation-name:rainFall;
-  }
-  @keyframes rainFall{
-    0%{transform:translateY(0) translateX(0);opacity:0}
-    8%{opacity:.6}
-    100%{transform:translateY(114vh) translateX(calc(var(--drift,30px) * .35));opacity:.2}
-  }
-
-  /* ---------- الشفق القطبي ----------
-     ثلاث شرائط مضبّبة تتنفس ببطء وتزحف أفقياً. الحركة على transform
-     وopacity بس — بلا أي خاصية تعيد التخطيط، فتبقى على طبقة الرسم. */
-  #sky .aurora{position:absolute;inset:0;opacity:0;transition:opacity 2.4s ease;pointer-events:none}
-  #sky.has-aurora .aurora{opacity:1}
-  #sky .aurora i{
-    position:absolute;left:-25%;width:150%;height:34%;
-    border-radius:50%;filter:blur(38px);mix-blend-mode:screen;
-    animation:auroraDrift 22s ease-in-out infinite alternate;
-    will-change:transform,opacity;
-  }
-  #sky .aurora i:nth-child(1){
-    top:4%;background:linear-gradient(100deg,transparent,rgba(86,240,180,.42),transparent 82%);
-    animation-duration:19s;
-  }
-  #sky .aurora i:nth-child(2){
-    top:16%;height:28%;background:linear-gradient(80deg,transparent 12%,rgba(120,200,255,.36),transparent 88%);
-    animation-duration:27s;animation-delay:-7s;
-  }
-  #sky .aurora i:nth-child(3){
-    top:29%;height:22%;background:linear-gradient(115deg,transparent 20%,rgba(190,140,255,.30),transparent 84%);
-    animation-duration:33s;animation-delay:-14s;
-  }
-  @keyframes auroraDrift{
-    from{transform:translateX(-7%) skewY(-2.5deg) scaleY(.88);opacity:.55}
-    to  {transform:translateX(7%)  skewY(2.5deg)  scaleY(1.12);opacity:1}
-  }
-  .perf #sky .aurora i{animation:none;filter:blur(26px)}
-  @media (prefers-reduced-motion:reduce){#sky .aurora i{animation:none}}
-
-  .perf #skyParticles{display:none}
-  @media (prefers-reduced-motion:reduce){#skyParticles{display:none}}
-  #sky .sky-scene .mtn,#sky .sky-scene .trees{will-change:transform}
-  #sky.is-moon .stars{opacity:1}
-  #sky .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:twinkle 3.5s ease-in-out infinite}
-  #sky .cloud{position:absolute;border-radius:100px;background:rgba(255,255,255,.5);filter:blur(6px);transition:opacity 3s ease}
-  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-  @keyframes floatCloud{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
-  .perf #sky .sky-body{box-shadow:none}
-  .perf #sky .star{animation:none;opacity:.7}
-  .perf #sky .cloud{animation:none}
 
   /* ---------- عمق خفيف (parallax بالماوس) — كمبيوتر فقط ---------- */
   @media (hover:hover) and (min-width:1000px){
@@ -1387,93 +1297,6 @@
     #printArea .p-row b{font-weight:700}
   }
 
-  /* ============================================================
-     Glass Sky — بطاقات زجاجية مثلجة فوق السماء + عمق طبقي + حركة دخول
-
-     ⚠️ قاعدة أداء (مهمة): backdrop-filter أغلى خاصية بالـCSS على الموبايل —
-     كل عنصر بيها = تمريرة تغويش منفصلة على الـGPU بكل إطار. فتنحط على
-     الأسطح الكبيرة اللي ما تتكرر بس (.card / .login-card).
-     صفوف القوائم (.exp / .env / .fund / .debt) تتكرر عشرات المرات
-     بالشاشة الوحدة — قبل چان يطلع ٩٨ طبقة تغويش سوة، وهذا سبب
-     التقطيع بالتمرير. هسه تاخذ خلفية شبه صلبة: نفس المنظر تقريباً
-     بلا أي كلفة رسم. لا تضيف .exp أو أي عنصر متكرر للقائمة الجاية.
-     ============================================================ */
-  body.sky-on .card,
-  body.sky-on .login-card{
-    background:color-mix(in srgb, var(--card) 64%, transparent);
-    -webkit-backdrop-filter:saturate(160%) blur(16px);
-    backdrop-filter:saturate(160%) blur(16px);
-    border:1px solid rgba(255,255,255,.5);
-    box-shadow:0 10px 30px rgba(90,50,20,.15), inset 0 1px 0 rgba(255,255,255,.55);
-  }
-  body.dark.sky-on .card,
-  body.dark.sky-on .login-card{
-    background:color-mix(in srgb, var(--card) 56%, transparent);
-    border-color:rgba(255,255,255,.10);
-    box-shadow:0 12px 34px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.07);
-  }
-  /* صفوف القوائم — نفس اللبس الزجاجي بلا تغويش (خلفية أكثف تعوّضه) */
-  body.sky-on .env,
-  body.sky-on .fund,
-  body.sky-on .debt,
-  body.sky-on .exp{
-    background:color-mix(in srgb, var(--card) 93%, transparent);
-    border:1px solid rgba(255,255,255,.5);
-    box-shadow:0 10px 30px rgba(90,50,20,.15), inset 0 1px 0 rgba(255,255,255,.55);
-  }
-  body.dark.sky-on .env,
-  body.dark.sky-on .fund,
-  body.dark.sky-on .debt,
-  body.dark.sky-on .exp{
-    background:color-mix(in srgb, var(--card) 90%, transparent);
-    border-color:rgba(255,255,255,.10);
-    box-shadow:0 12px 34px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.07);
-  }
-  /* الشريط الجانبي هو اللي يفرّق «دين» عن «قرض» — واختصار border فوق
-     كان يمسحه، فيضيع المعنى كله بوضع السماء (وهو الافتراضي). نعيده،
-     وبنفس قوة قاعدة الوضع الداكن حتى ما تسحبه مرة ثانية. */
-  body.sky-on .debt,
-  body.dark.sky-on .debt{border-right:3px solid var(--amber-text)}
-  body.sky-on .debt.loan,
-  body.dark.sky-on .debt.loan{border-right-color:var(--primary-text)}
-  /* مجموعة الديون هي بطاقة القرض — والبطاقات جوّاها تبقى سطحاً
-     داخلياً بلا زجاج ثاني (زجاج فوق زجاج يضبّب النص ويكسر العمق).
-     بلا backdrop-filter: .dgrp تتكرر بعدد الحسابات، فهي صف قائمة
-     مو سطح مفرد — شوف ملاحظة الأداء فوق. */
-  body.sky-on .dgrp{
-    background:color-mix(in srgb, var(--card) 93%, transparent);
-    border:1px solid rgba(255,255,255,.5);
-    border-right:3px solid var(--primary-text);
-    box-shadow:0 10px 30px rgba(90,50,20,.15), inset 0 1px 0 rgba(255,255,255,.55);
-  }
-  body.dark.sky-on .dgrp{
-    background:color-mix(in srgb, var(--card) 90%, transparent);
-    border-color:rgba(255,255,255,.10);
-    border-right:3px solid var(--primary-text);
-    box-shadow:0 12px 34px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.07);
-  }
-  body.sky-on .dgrp.soon,body.dark.sky-on .dgrp.soon{border-right-color:var(--amber-text)}
-  body.sky-on .dgrp.overdue,body.dark.sky-on .dgrp.overdue{border-right-color:var(--red-text)}
-  body.sky-on .dgrp-inner .debt,
-  body.dark.sky-on .dgrp-inner .debt{
-    background:color-mix(in srgb, var(--card) 30%, transparent);
-    -webkit-backdrop-filter:none;backdrop-filter:none;
-    border:none;border-top:1px solid var(--line);border-radius:0;box-shadow:none;
-  }
-  /* بطاقة الملخص = بطلة زجاجية بارزة */
-  body.sky-on .sum-card{
-    background:color-mix(in srgb, var(--card) 72%, transparent);
-    box-shadow:0 18px 44px rgba(90,50,20,.2), inset 0 1px 0 rgba(255,255,255,.6);
-  }
-  body.dark.sky-on .sum-card{box-shadow:0 18px 46px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08)}
-  /* شريط التبويبات زجاجي أوضح فوق السماء */
-  body.sky-on nav{background:color-mix(in srgb, var(--card) 74%, transparent)}
-  /* وضع الأداء (أندرويد): بلا زجاج — بطاقات صلبة */
-  .perf.sky-on .card,.perf.sky-on .env,.perf.sky-on .fund,.perf.sky-on .debt,
-  .perf.sky-on .exp,.perf.sky-on .sum-card,.perf.sky-on .login-card,.perf.sky-on nav{
-    background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;
-  }
-
   /* ===== حركة دخول اللوحة ===== */
   /* الدونات: القطع تترسم بنعومة عبر JS (animateDonut) */
   .donut .dseg{transition:opacity .18s}
@@ -1940,9 +1763,6 @@
     body.fluid .toast{transition:opacity .2s ease}
     /* تذبذب بطيء ومساحات كبيرة متحركة — نوقّفها */
     .splash-logo{animation:none}
-    #sky .star{animation:none;opacity:.7}
-    #sky .cloud{animation:none}
-    #sky,#sky .sky-body,#sky .stars,#sky .sky-scene,#sky .mtn{transition:none}
     html{scroll-behavior:auto}
   }
   @media (prefers-reduced-transparency:reduce){
@@ -2158,7 +1978,7 @@
     :is(.card,.env,.fund,.debt,.dgrp,.exp,.login-card){background:var(--card)}
     body[data-appearance]:not([data-appearance="classic"]) header{background:var(--card)}
     #ambientBackground{background:var(--bg)}
-    #ambientBackground::before,#ambientBackground::after{opacity:0}
+    #ambientBackground canvas{display:none}
   }
 
   /* ---------- ٩.٤ مساحة اللمس ----------
@@ -2170,7 +1990,7 @@
     width:44px;height:44px;transform:translate(-50%,-50%);
   }
   /* الطبقات الزخرفية ما تبلع الضغطات */
-  #sky,#emojiFace,.aurora,.stars,#skyParticles,.splash-logo-shadow{pointer-events:none}
+  #ambientBackground,#emojiFace,.splash-logo-shadow{pointer-events:none}
 
   /* ---------- ٩.٥ الحركة الأقل ----------
      تعميم فوك القواعد المتفرّقة: أي حركة باقية تنقص لكرت شفافية. */

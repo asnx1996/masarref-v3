@@ -1,0 +1,93 @@
+/* الخلفيات المتحركة وحركات الواجهة — راجع motion.js */
+#ambientBackground{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+#ambientBackground canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+#ambientBackground.on canvas{opacity:1}
+body #loginScreen{background:transparent}
+@media print{#ambientBackground{display:none}}
+
+/* ---------- تبديل الثيم ---------- */
+.theme-reveal::view-transition-old(root),.theme-reveal::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.theme-reveal::view-transition-old(root){z-index:0}.theme-reveal::view-transition-new(root){z-index:1}
+
+/* ---------- بطاقة الملخص: لمعة تمشي ببطء ---------- */
+.ui27 .hero{position:relative;overflow:hidden;isolation:isolate}
+.ui27 .hero::before{content:"";position:absolute;z-index:-1;inset:-60% -20%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in oklab,var(--hero-pop) var(--glow,20%),transparent),transparent);animation:heroGlow 34s ease-in-out infinite alternate}
+/* أبيض فوق بنفسجي: أكثر من هذا ينزل تباين النص الثانوي */
+body.dark[data-appearance]{--glow:8%}
+@keyframes heroGlow{from{transform:translate(-32%,-16%) scale(.9)}50%{transform:translate(6%,14%) scale(1.15)}to{transform:translate(34%,-10%) scale(.95)}}
+.p-line.draw{stroke-dasharray:1;animation:lineDraw 1.8s cubic-bezier(.4,0,.1,1) both}
+.p-area.draw{animation:areaIn 1s ease 1s both}
+@keyframes lineDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes areaIn{from{opacity:0}}
+
+/* ---------- الضغط: نزول ناعم ورجوع بلا نطّة ---------- */
+body.ui27{--spring-bounce:var(--spring-slow);--tab-motion:.85s}
+@keyframes tabIn{from{transform:translate3d(calc(var(--tab-dir,1) * 14px),0,0)}to{transform:none}}
+body.ui27 :is(.btn,.h-btn,.period-bar,.seg-btn,.qbtn,.qh-add,.exp,.fund,.more,.fundrow,nav button,.moregrid button,.qa-cats button,.pk-filter button,.env,.theme-choice,.background-choices button){
+  transition:transform .5s var(--spring-slow),background .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,opacity .35s ease;
+}
+body.ui27 :is(.btn,.h-btn,.period-bar,.seg-btn,.qbtn,.qh-add,nav button,.moregrid button,.qa-cats button,.pk-filter button,.theme-choice,.background-choices button):active{transform:scale(.975);transition-duration:.2s}
+body.ui27 :is(.exp,.fund,.fundrow,.more):active{transform:none;opacity:.7;transition-duration:.2s}
+body.ui27[data-appearance] #envList .env:active{transform:scale(.985);transition-duration:.2s}
+.ui27 .bar i{transition:width .9s var(--spring-slow)}
+.ui27 :is(.p-dot,.p-cur){transition:cx .22s ease-out,cy .22s ease-out,d .22s ease-out}
+.motion-off .hero::before,.motion-off .p-line.draw,.motion-off .p-area.draw{animation:none!important}
+.motion-off :is(.p-dot,.p-cur){transition:none}
+
+/* ---------- اختيار الخلفية بالإعدادات ---------- */
+.swatch-silk{background:repeating-linear-gradient(128deg,var(--bg) 0 3px,var(--ambient-color) 9px,var(--bg) 15px)}
+.swatch-aurora{background:radial-gradient(ellipse at 30% 20%,var(--ambient-color),transparent 65%),radial-gradient(ellipse at 80% 75%,var(--ambient-secondary),transparent 70%),var(--bg)}
+.swatch-threads{background:repeating-radial-gradient(circle at 50% 160%,var(--bg) 0 4px,var(--ambient-color) 4px 5px)}
+.swatch-wave{background:radial-gradient(circle,var(--ambient-color) 1.3px,transparent 1.6px) 0 0/7px 7px,var(--bg)}
+.swatch-dust{background:radial-gradient(circle at 25% 70%,var(--ambient-color) 3px,transparent 3.5px),radial-gradient(circle at 70% 30%,var(--ambient-color) 4px,transparent 4.5px),radial-gradient(circle at 75% 78%,var(--ambient-secondary) 2px,transparent 2.5px),var(--bg)}
+
+/* ---------- زر الليل: BB-8 (Uiverse.io · Galahhad) ---------- */
+.ui27 #btnNight{--d:4.375em;--o:.625em;--ac:#de7d2f;--tr:.8s;flex:none;position:relative;display:grid;place-items:center;width:74px;height:44px;padding:0;border:0;border-radius:22px;background:none;font-size:6.4px;line-height:1;direction:ltr;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#btnNight :is(span,i){display:block;box-sizing:border-box}
+#btnNight :is(span,i)::before,#btnNight :is(span,i)::after{box-sizing:border-box}
+.bb8-box{width:10.625em;height:5.625em;position:relative;border-radius:99em;background:linear-gradient(#2c4770,#070e2b 35%,#628cac 50% 70%,#a6c5d4) 0 100%/100% 11.25em no-repeat;transition:var(--tr)}
+.bb8-scene,.bb8-floor{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.bb8-scene::before{content:"";position:absolute;width:100%;height:30%;bottom:0;background:#b18d71;z-index:1}
+.bb8{position:absolute;top:-.875em;left:var(--o);width:var(--d);z-index:2;transition:var(--tr)}
+.bb8-neck{position:relative;width:2.5em;margin:0 auto;z-index:2;transform-origin:50% 3.75em;transition:var(--tr)}
+.bb8-head{position:relative;z-index:1;overflow:hidden;width:2.5em;height:1.688em;margin-bottom:-.188em;border-radius:99em 99em 0 0;background:linear-gradient(transparent .063em,dimgray .063em .313em,transparent .313em .375em,var(--ac) .375em .5em,transparent .5em 1.313em,silver 1.313em 1.438em,transparent 1.438em),#fff}
+.bb8-head::before{content:"";position:absolute;z-index:1;top:.413em;left:50%;width:.563em;height:.563em;border-radius:50%;transform:translate(-50%);background:radial-gradient(.125em circle at .25em .375em,red,transparent),radial-gradient(.063em circle at .375em .188em,#fff 50%,transparent),linear-gradient(45deg,#000 .188em,dimgray .313em .375em,#000 .5em);box-shadow:0 0 0 .089em lightgray,.563em .281em 0 -.148em #000,.563em .281em 0 -.1em #fff,.563em .281em 0 -.063em #000;transition:var(--tr)}
+.bb8-head::after{content:"";position:absolute;bottom:.375em;left:0;width:100%;height:.188em;background:linear-gradient(90deg,var(--ac) .313em,transparent .313em .375em,var(--ac) .375em .938em,transparent .938em 1.875em,var(--ac) 1.875em);transition:var(--tr)}
+.bb8-ant{position:absolute;width:.1em;border-radius:99em 99em 0 0;transform:translateY(-90%);transition:var(--tr)}
+.bb8-ant:nth-child(1){height:.938em;right:.938em;background:linear-gradient(#000 .188em,silver .188em)}
+.bb8-ant:nth-child(2){height:.375em;left:50%;background:silver}
+.bb8-body{width:var(--d);height:var(--d);position:relative;overflow:hidden;border-radius:50%;transform:rotate(45deg);transition:var(--tr);background:linear-gradient(-90deg,#fff 4%,var(--ac) 4% 10%,transparent 10% 90%,var(--ac) 90% 96%,#fff 96%),linear-gradient(#fff 4%,var(--ac) 4% 10%,transparent 10% 90%,var(--ac) 90% 96%,#fff 96%),#fff}
+.bb8-body::before{content:"";position:absolute;top:50%;left:50%;width:2.625em;height:2.625em;border-radius:50%;transform:translate(-50%,-50%);border:.313em solid var(--ac);background:radial-gradient(1em circle,#ececec 50%,transparent 51%),radial-gradient(1.25em circle,#fff 50%,transparent 51%),linear-gradient(-90deg,transparent 42%,var(--ac) 42% 58%,transparent 58%),linear-gradient(#fff 42%,var(--ac) 42% 58%,#fff 58%)}
+.bb8-floor i{position:absolute;bottom:0;left:-.313em;width:var(--d);height:20%;border-radius:50%;background:#3a271c;opacity:.25;transform:skew(-70deg);transition:var(--tr)}
+.bb8-cloud{position:absolute;z-index:1;border-radius:99em;background:#ffffffd0;transition:var(--tr)}
+.bb8-cloud:nth-last-child(1){width:2.2em;height:.6em;right:1.1em;top:2.9em}
+.bb8-cloud:nth-last-child(2){width:1.7em;height:.4em;right:3.6em;top:.7em;transition-duration:.6s}
+.bb8-cloud:nth-last-child(3){width:1.5em;height:.45em;right:.8em;top:1.3em;transition-duration:.8s}
+.bb8-sun1,.bb8-sun2{position:absolute;width:1.25em;height:1.25em;border-radius:50%;transition:var(--tr)}
+.bb8-sun1{right:3.125em;top:.9em;background:#fefefe;box-shadow:0 0 .438em #fdf4e1}
+.bb8-sun2{right:1.25em;top:1.9em;background:linear-gradient(#e6ac5c,#d75449);transition-duration:.7s}
+.bb8-pl1,.bb8-pl2,.bb8-pl3{position:absolute;top:100%;border-radius:50%;background:linear-gradient(#fff,#6e8ea2);transition:var(--tr)}
+.bb8-pl1{left:.938em;width:1.875em;height:1.875em}
+.bb8-pl2{left:3.438em;width:.625em;height:.625em;transition-duration:.6s}
+.bb8-pl3{left:4.375em;width:.5em;height:.5em;transition-duration:.8s}
+.bb8-star{position:absolute;top:110%;width:.14em;height:.14em;border-radius:50%;background:#fff;color:#fff;transition:.5s}
+.bb8-star:nth-child(1){left:3.75em;box-shadow:1.25em .938em,0 1.25em,1.875em .625em,-2.2em .9em;transition-duration:.3s}
+.bb8-star:nth-child(2){left:4.688em;box-shadow:.625em 0,-.625em -.625em,-3.125em 1.25em;transition-duration:.4s}
+.bb8-star:nth-child(3){left:5.313em;box-shadow:-2.188em 0,-3.75em -.625em}
+.bb8-star:nth-child(4){left:1.875em}.bb8-star:nth-child(5){left:5em;transition-duration:.6s}
+.bb8-star:nth-child(6){left:2.5em;transition-duration:.7s}.bb8-star:nth-child(7){left:3.438em;transition-duration:.8s}
+#btnNight[aria-checked=true] .bb8-box{background-position:0 0}
+#btnNight[aria-checked=true] .bb8{left:calc(100% - var(--d) - var(--o))}
+#btnNight[aria-checked=true] .bb8-body{transform:rotate(225deg)}
+#btnNight[aria-checked=true] .bb8-head::before{left:32%}
+#btnNight[aria-checked=true] .bb8-floor i{left:calc(100% - var(--d) + .313em);transform:skew(70deg)}
+#btnNight[aria-checked=true] .bb8-cloud{right:-100%}
+#btnNight[aria-checked=true] :is(.bb8-sun1,.bb8-sun2){top:100%}
+#btnNight[aria-checked=true] .bb8-pl1{top:.938em}#btnNight[aria-checked=true] .bb8-pl2{top:2.5em}#btnNight[aria-checked=true] .bb8-pl3{top:2.75em}
+#btnNight[aria-checked=true] .bb8-star:nth-child(1){top:.625em}#btnNight[aria-checked=true] .bb8-star:nth-child(2){top:1.875em}
+#btnNight[aria-checked=true] .bb8-star:nth-child(3){top:1.25em}#btnNight[aria-checked=true] :is(.bb8-star:nth-child(4),.bb8-star:nth-child(5)){top:3.438em}
+#btnNight[aria-checked=true] .bb8-star:nth-child(6){top:.313em}#btnNight[aria-checked=true] .bb8-star:nth-child(7){top:1.875em}
+#btnNight:active .bb8-neck{transform:rotate(18deg)}#btnNight[aria-checked=true]:active .bb8-neck{transform:rotate(-18deg)}
+@media(hover:hover){#btnNight:hover .bb8-head::before{left:78%}#btnNight[aria-checked=true]:hover .bb8-head::before{left:22%}}
+#backgroundStrengthControl{margin-top:16px}

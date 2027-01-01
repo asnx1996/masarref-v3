@@ -22,6 +22,25 @@ body.ui27[data-appearance="sun"],.preview-sun{
   --hero:#0C0C0C;--hero-ink:#FFFFFF;--hero-dim:#B9B9B9;--hero-pop:#F39A34;--ambient-color:#F39A34;--ambient-secondary:#ABABAB;
 }
 body.ui27[data-appearance="wallet"],.preview-wallet{
+  --bg:#F0EFFA;--bg-2:#F0EFFA;--card:#FFFFFF;--ink:#1A1953;--muted:#55538A;
+  --line:#E2E0F3;--line-strong:#9B98C9;--surface-sunken:#F4F3FB;--input-bg:#FAFAFE;--placeholder:#6B69A0;
+  --primary:#4A39A3;--on:#FFFFFF;--primary-text:#4A39A3;--primary-soft:#E4E0F6;--soft:#E6E3F5;--fill:#4A39A3;
+  --hero:#1A1953;--hero-ink:#FFFFFF;--hero-dim:#C0BEE6;--hero-pop:#C9C3F0;--ambient-color:#4A39A3;--ambient-secondary:#8F80DE;
+}
+/* ---------- نفس الثيمات بالليل: نفس اللون المميّز، فوق خلفية غامقة ---------- */
+body.ui27.dark[data-appearance="plant"],.dark .preview-plant{
+  --bg:#111512;--bg-2:#111512;--card:#1B211C;--ink:#F1F1E8;--muted:#B4B9AD;
+  --line:#2B322C;--line-strong:#727D73;--surface-sunken:#161B17;--input-bg:#111512;--placeholder:#9AA196;
+  --primary:#9CCBAE;--on:#0F1F16;--primary-text:#A9D3B9;--primary-soft:#26382D;--soft:#29322B;--fill:#9CCBAE;
+  --hero:#1F3528;--hero-ink:#FFFFFF;--hero-dim:#C2CFC6;--hero-pop:#9CCBAE;--ambient-color:#2F6B4A;--ambient-secondary:#5E7A6A;
+}
+body.ui27.dark[data-appearance="sun"],.dark .preview-sun{
+  --bg:#121212;--bg-2:#121212;--card:#1D1D1D;--ink:#F5F5F5;--muted:#B5B5B5;
+  --line:#2C2C2C;--line-strong:#777777;--surface-sunken:#181818;--input-bg:#121212;--placeholder:#9A9A9A;
+  --primary:#F39A34;--on:#0C0C0C;--primary-text:#F7AE5A;--primary-soft:#3A2A17;--soft:#2D2D2D;--fill:#F39A34;
+  --hero:#272727;--hero-ink:#FFFFFF;--hero-dim:#BEBEBE;--hero-pop:#F39A34;--ambient-color:#B4671A;--ambient-secondary:#707070;
+}
+body.ui27.dark[data-appearance="wallet"],.dark .preview-wallet{
   --bg:#1A1953;--bg-2:#1A1953;--card:#25236A;--ink:#FFFFFF;--muted:#BDBBE4;
   --line:#343280;--line-strong:#7472BE;--surface-sunken:#1F1D5E;--input-bg:#1A1953;--placeholder:#A3A1D2;
   --primary:#4A39A3;--on:#FFFFFF;--primary-text:#FFFFFF;--primary-soft:#4A39A3;--soft:#343180;--fill:#FFFFFF;
@@ -48,7 +67,6 @@ body.ui27{
 .ui27 :is(.val,.amt,.env-left,.fund-bal,.bl-amt,.bm-val,.fr-a,.bsec-total,.dayhead span,.bl-stat b){font-family:var(--num);font-variant-numeric:tabular-nums}
 .ui27 :is(button,a,input,select,[role=button]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-.ui27[data-background="solid"] #ambientBackground{background:var(--bg)}
 
 /* ---------- الهيدر ---------- */
 body.ui27[data-appearance] header#appHeader{
@@ -65,7 +83,7 @@ body.ui27[data-appearance] header .period-bar{
   display:grid;grid-template-columns:auto 1fr;column-gap:6px;justify-items:start;align-content:center;border-radius:14px;
 }
 .ui27 .period-bar .pb-name{font-size:1rem;font-weight:700;max-width:100%}
-.ui27 .period-bar .pb-range{grid-column:1/-1;margin:0;font-size:.72rem;font-weight:400;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ui27 .period-bar .pb-range{grid-column:1/-1;margin:0;font-size:.72rem;font-weight:400;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.8}
 .ui27 .period-bar .pb-edit{grid-column:2;grid-row:1;align-self:center;opacity:.6}
 .ui27 .head-actions{gap:6px;flex:none}
 body.ui27[data-appearance] header .month-pick{width:44px;height:44px;min-height:0;padding:0;position:relative;color:transparent;background:var(--card);border:0;border-radius:50%;overflow:hidden}
@@ -120,7 +138,7 @@ body.ui27[data-appearance] #envList .env{background:var(--card);border:0;box-sha
 .ui27 #envList .env:hover{transform:none;box-shadow:none}
 .ui27 #envList .env-head{display:flex;flex-direction:column;flex:1;border-radius:var(--radius)}
 .pk-body{display:flex;flex-direction:column;flex:1;padding:16px}
-@media(hover:hover){body.ui27[data-appearance] #envList .env:not(.open):hover{background:color-mix(in oklab,var(--soft) 45%,var(--card))}}
+@media(hover:hover){body.ui27[data-appearance] #envList .env:hover{background:color-mix(in oklab,var(--soft) 45%,var(--card))}}
 .ui27 .env-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px;margin:0}
 .pk-ic{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:1.05rem;background:var(--soft);color:var(--accent)}
 .ui27 .env-name{font-size:.86rem;font-weight:500;line-height:1.35;color:var(--muted)}
@@ -135,15 +153,36 @@ body.ui27[data-appearance] #envList .env{background:var(--card);border:0;box-sha
 .ui27 .env.is-done .bar i{background:var(--line-strong)!important}
 .ui27 .env.is-over .bar i{background:var(--red)!important}
 .ui27 .env-sub{font-size:.72rem;margin-top:8px;flex-wrap:wrap;gap:0 10px}
-.ui27 .env:not(.open) .env-sub span:first-child,.ui27 .env:not(.open) .env-carry{display:none}
+.ui27 #envList .env-sub span:first-child,.ui27 #envList .env-carry{display:none}
 .ui27 .env-carry{font-size:.76rem;line-height:1.6;color:var(--muted);font-weight:500}
-.ui27 .env-fix{min-height:44px;border-radius:0 0 var(--radius) var(--radius);font-size:.78rem;margin:0}
-.ui27 #envList .env.open{grid-column:1/-1}
-.ui27 .env.open .env-top{grid-template-columns:auto 1fr auto}
-.ui27 .env.open .env-left{grid-column:auto;margin:0 0 12px;text-align:end}
-.ui27 .env.open .pk-body{padding:20px}
-.ui27 .env-moves{border:0;padding:0 20px 14px;margin:0}
-.ui27 .env-moves-head{font-size:.78rem}
+/* «غطّيه» بنفس سطر المبلغ، فكل الجيوب تبقى بطول واحد */
+.ui27 #envList .env{position:relative}
+.ui27 #envList .env[hidden]{display:none}
+.ui27 .env-fix{position:absolute;inset-block-end:2px;inset-inline-end:6px;width:auto;min-height:44px;margin:0;padding:0 10px;border:0;background:none;font-size:.78rem;font-weight:600;color:var(--red-text);text-decoration:underline;text-underline-offset:4px}
+.pk-filter{display:flex;gap:6px}
+.pk-filter[hidden]{display:none}
+.pk-filter button{min-height:44px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--muted);font:500 .82rem var(--font,inherit);font-family:inherit;cursor:pointer;white-space:nowrap}
+.pk-filter button b{margin-inline-start:6px;font-weight:600}
+.pk-filter button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.ui27 .hero .hstat[role=button]{cursor:pointer}
+.ui27 .pace-plot{cursor:pointer}
+
+/* ---------- شيت تفاصيل الجيب أو اليوم ---------- */
+.pks h2{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.pks h3{font-size:.84rem;font-weight:500;color:var(--muted);margin:22px 0 2px}
+.pks .env-left{display:block;font-size:2rem;margin:0 0 12px}
+.pks .bar{height:8px;margin:0;background:var(--soft)}
+.pks .bar i{background:var(--fill)}
+.pks.is-over .env-left,.pks.is-over .env-left small{color:var(--red-text)}
+.pks:is(.is-low,.is-over) .bar i{background:var(--red)!important}
+.pks .env-sub{display:flex;justify-content:space-between;font-size:.84rem;margin-top:10px}
+.pks .env-carry{font-size:.82rem;line-height:1.7;margin-top:6px}
+.pks-day{margin:14px 0 0;font-size:.92rem;line-height:1.7;color:var(--muted)}
+.pks-day b{color:var(--ink);font-weight:600}
+.pks-act{display:flex;gap:10px;margin-top:16px}
+.pks-act .btn{margin:0;flex:1}
+.pks .exp .del{display:none}
+.pks .exp:last-child{border-bottom:0!important}
 .ui27 .env-filter{margin:0;border:0;font-size:.84rem;min-height:48px;align-items:center}
 
 /* ---------- لوحات الرئيسية ---------- */
@@ -167,7 +206,7 @@ body.ui27[data-appearance] #envList .env{background:var(--card);border:0;box-sha
 .billrow.paid .fr-t b,.billrow.paid .fr-a{color:var(--muted);text-decoration:line-through;font-weight:500}
 
 /* ---------- صفوف الحركات ---------- */
-body.ui27[data-appearance] .exp,body.ui27[data-appearance] .env-moves .exp{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:10px 0;min-height:60px}
+body.ui27[data-appearance] .exp{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:10px 0;min-height:60px}
 .ui27 .exp:hover{transform:none;box-shadow:none}
 body.ui27 .exp:not(.pending) .cat-dot.cat-dot{width:38px;height:38px;border-radius:13px;box-shadow:none;font-size:1.050rem;flex:none;background:var(--soft);color:var(--accent)}
 .ui27 .cat-dot .ic{inline-size:1.250em;block-size:1.250em}
@@ -177,7 +216,7 @@ body.ui27 .exp:not(.pending) .cat-dot.cat-dot{width:38px;height:38px;border-radi
 .ui27 .exp .del{width:40px;height:44px;margin-inline-start:-6px;opacity:.55}
 .ui27 .exp .del:is(:hover,:focus-visible){opacity:1}
 .ui27 .panel .m-by{display:none}
-.ui27 :is(.panel,.env-moves) .exp .del{display:none}
+.ui27 .panel .exp .del{display:none}
 .ui27 #expList .m-date{display:none}
 .ui27 .dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:22px 0 6px;font-size:.84rem;color:var(--muted)}
 .ui27 .dayhead b{color:var(--ink);font-size:.88rem;font-weight:600}
@@ -259,8 +298,8 @@ body.ui27[data-appearance] nav#appNav{
 }
 .ui27 nav button{min-width:0;min-height:54px;padding:6px 2px;font-size:.72rem;font-weight:500;gap:4px;border-radius:22px;background:none;white-space:nowrap}
 .ui27 nav button.active{background:none;color:var(--accent);font-weight:600}
-.ui27 nav :is([data-tab="tab-bills"],[data-tab="tab-recon"],[data-tab="tab-ledger"],[data-tab="tab-audit"],[data-tab="tab-settings"]){display:none}
-.ui27 nav [data-tab="tab-dash"]{order:1}.ui27 nav [data-tab="tab-add"]{order:2}.ui27 .n-add{order:3}.ui27 nav [data-tab="tab-budget"]{order:4}.ui27 .n-more{order:5}
+.ui27 nav :is([data-tab="tab-budget"],[data-tab="tab-bills"],[data-tab="tab-recon"],[data-tab="tab-ledger"],[data-tab="tab-audit"],[data-tab="tab-settings"]){display:none}
+.ui27 nav [data-tab="tab-dash"]{order:1}.ui27 nav [data-tab="tab-add"]{order:2}.ui27 .n-add{order:3}.ui27 nav [data-tab="tab-save"]{order:4}.ui27 .n-more{order:5}
 .ui27 nav .n-add{background:var(--primary);color:var(--on);width:52px;height:52px;min-height:52px;justify-self:center;border-radius:50%;justify-content:center}
 .ui27 nav .n-add .ic{inline-size:28px;block-size:28px;stroke-width:2.200}
 .ui27 nav .n-add span{display:none}
@@ -321,7 +360,7 @@ body.ui27[data-appearance] nav#appNav{
     display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;overflow-y:auto;
   }
   .ui27 nav#appNav::before{content:"Pocky";position:absolute;top:24px;inset-inline-start:26px;font:700 1.5rem var(--num);color:var(--primary-text)}
-  .ui27 nav button,.ui27 nav :is([data-tab="tab-bills"],[data-tab="tab-recon"],[data-tab="tab-ledger"],[data-tab="tab-audit"],[data-tab="tab-settings"]){display:flex;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:8px 14px;font-size:.94rem;border-radius:14px;flex:none}
+  .ui27 nav button,.ui27 nav :is([data-tab="tab-budget"],[data-tab="tab-bills"],[data-tab="tab-recon"],[data-tab="tab-ledger"],[data-tab="tab-audit"],[data-tab="tab-settings"]){display:flex;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:8px 14px;font-size:.94rem;border-radius:14px;flex:none}
   .ui27 nav button{order:5}.ui27 nav [data-tab="tab-settings"]{order:9}
   .ui27 nav button.active:not(.n-add){background:var(--primary-soft)}
   .ui27 nav .n-more{display:none}
@@ -335,10 +374,9 @@ body.ui27[data-appearance] nav#appNav{
   .ui27 #envList{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
   .ui27 .env-left{font-size:1.300rem}
   .ui27 #summaryCard{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-  .ui27 :is(#tab-add,#tab-budget,#tab-bills,#tab-recon,#tab-settings,#tab-ledger,#tab-audit){max-width:none!important}
+  .ui27 :is(#tab-add,#tab-save,#tab-budget,#tab-bills,#tab-recon,#tab-settings,#tab-ledger,#tab-audit){max-width:none!important}
   .ui27 :is(#expList,#fundMovList,#reconList,#billsList){max-height:none;overflow:visible;padding:0}
   .ui27 .seg-view{grid-template-columns:minmax(0,.800fr) minmax(0,1.200fr);gap:0 36px}
-  .ui27 #opSeg{max-width:420px}
   .ui27 .modal-card{border-radius:32px;padding:16px 28px 28px;max-width:520px}
   .ui27 .qa-cats{flex-wrap:wrap;overflow:visible}
   .ui27 .toast{bottom:32px}
@@ -376,3 +414,5 @@ body.ui27[data-appearance] nav#appNav{
 .ui27 .theme-preview .preview-action{background:var(--primary)}
 .ui27 .famcode{background:var(--surface-sunken)}
 .ui27.dark .seg-btn.active{background:var(--primary);color:var(--on)}
+.ui27 .sec:has(.pk-filter){flex-wrap:wrap;align-items:center;gap:4px 12px}
+.ui27 .sec:has(.pk-filter) h2{white-space:nowrap}

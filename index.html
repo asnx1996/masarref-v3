@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="appearance.css">
 <link rel="stylesheet" href="ui27.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <!-- ============================================================
@@ -129,19 +130,6 @@
     <div class="splash-tag">مصاريفنا</div>
   </div>
 </div>
-<div id="sky" aria-hidden="true">
-  <div class="stars" id="skyStars"></div>
-  <div class="sky-body" id="skyBody"></div>
-  <div id="skyParticles"></div>
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <svg class="sky-scene" id="skyScene" viewBox="0 0 1440 500" preserveAspectRatio="xMidYMax slice">
-    <!-- تلال ناعمة منحنية (بدل الجبال المدبّبة) — ٣ طبقات للعمق -->
-    <path class="mtn mtn-far" data-depth="6"  d="M0,352 C240,300 470,300 720,336 C980,372 1200,312 1440,344 L1440,500 L0,500 Z"/>
-    <path class="mtn mtn-mid" data-depth="12" d="M0,400 C280,348 560,358 880,392 C1120,418 1320,356 1440,388 L1440,500 L0,500 Z"/>
-    <path class="mtn mtn-near" data-depth="20" d="M0,452 C340,410 700,420 1010,446 C1220,464 1340,418 1440,442 L1440,500 L0,500 Z"/>
-  </svg>
-</div>
-
 <!-- ============ شاشة الدخول ============ -->
 <div id="loginScreen">
   <div class="login-card">
@@ -232,11 +220,6 @@
 
   <!-- تبويب: المصروف — سلايدر يفصل عالم المصاريف عن عالم الصناديق -->
   <section class="tab" id="tab-add">
-    <div class="seg-bar" id="opSeg">
-      <button class="seg-btn active" data-seg="seg-exp" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-receipt"></use></svg> المصاريف</button>
-      <button class="seg-btn" data-seg="seg-funds" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg> الصناديق</button>
-    </div>
-
     <div class="seg-view" id="seg-exp">
       <div class="dash-col stick-col">
       <div class="card">
@@ -284,7 +267,11 @@
       </div>
     </div>
 
-    <div class="seg-view" id="seg-funds" style="display:none">
+  </section>
+
+  <!-- تبويب: الادخار — الصناديق وحركاتها، منفصلة عن المصاريف -->
+  <section class="tab" id="tab-save">
+    <div class="seg-view" id="seg-funds">
       <div class="dash-col">
         <div id="saveList"></div>
       </div>
@@ -522,6 +509,7 @@
 <nav id="appNav" style="display:none" aria-label="التنقّل الرئيسي">
   <button data-tab="tab-dash" class="active"><svg class="ic" aria-hidden="true"><use href="#i-grid"></use></svg>اللوحة</button>
   <button data-tab="tab-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"></use></svg>مصروف</button>
+  <button data-tab="tab-save"><svg class="ic" aria-hidden="true"><use href="#i-bank"></use></svg>الادخار</button>
   <button data-tab="tab-budget"><svg class="ic" aria-hidden="true"><use href="#i-scale"></use></svg>الميزانية</button>
   <button data-tab="tab-bills" id="navBills"><svg class="ic" aria-hidden="true"><use href="#i-receipt"></use></svg>فواتيري</button>
   <button data-tab="tab-recon" id="navRecon"><svg class="ic" aria-hidden="true"><use href="#i-calculator"></use></svg>المطابقة</button>
@@ -554,6 +542,7 @@
 <!-- طبقة الوصول — تلبس sheetShow/sheetHide بعد fluid وقبل ما boot يشغّل التطبيق -->
 <script defer src="a11y.js"></script>
 <script defer src="appearance.js"></script>
+<script defer src="motion.js"></script>
 <!-- شكل 2027: طبقة عرض بعد appearance وقبل boot -->
 <script defer src="ui27.js"></script>
 <script defer src="voice.js"></script>

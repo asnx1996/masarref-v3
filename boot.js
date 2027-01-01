@@ -96,7 +96,6 @@ window.splashReady = () => {};
 loadPalette();
 try{ loadFontPref(); }catch(e){}
 try{ applyFontScale(fontScale); }catch(e){}
-try{ applySkyBlur(skyBlur); }catch(e){}
 try{ updateCurrencyLabels(); }catch(e){}
 apiReady();
 try{ applyLangBoot(); }catch(e){}
@@ -124,7 +123,7 @@ window.addEventListener('beforeprint', () => {
 try{ initSwipe(); }catch(e){}   /* رخيصة — أربع مستمعات بس */
 /* الزينة كلها تتأجّل لما تخلص حركة الافتتاح — هي مخفية وراها أصلاً */
 afterSplash(() => startDeco());
-afterSplash(() => { updateSky(); setInterval(updateSky, 5 * 60 * 1000); });
+afterSplash(() => startBackdrop());
 afterSplash(() => initDepth());
 afterSplash(() => initAmbient());
 afterSplash(() => initCursorGlow());

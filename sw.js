@@ -1,18 +1,18 @@
 /* Immutable verified app shell. Bump CACHE and run node tools/build-shell.cjs
    whenever a shell file changes. The waiting worker still needs user activation. */
-const CACHE = 'masareef-v70';
+const CACHE = 'masareef-v71';
 // SHELL_MANIFEST_START
 const SHELL_DIGESTS = {
   "./a11y.js": "3fceeec7e3bf7bdd087ce1b405ac40195657a6f3b348608e9002a9eefb7761da",
-  "./app.js": "a1295ad81747dd71aea8db330115c72686217dc6b88dc3f64d87a150a09fa49e",
-  "./appearance.css": "2e2457f0bce44537e6352f378908bd4ba5628df0d468723fe6c7e828d0a06b27",
-  "./appearance.js": "a130b5f79b6e41f992b85728514f7b13e3bbc0b83e07f7566c7cda851cb6a080",
+  "./app.js": "7c0435a22d536ac8de867da8a913e2683eb8f5a5f412f437df6402d803439d2d",
+  "./appearance.css": "c990bb942508e3aa9a1e1922615ad3662225d8e72cfa31c1d38473b5625449d1",
+  "./appearance.js": "ef2c739e189d5e5f6840bb07f4b252458178385f93a7bcee62acc7d641e742c9",
   "./apple-touch-icon.png": "ecb930384ea8e2be1cd16b9232e263da2a56325ac8e2f845a9e85b5e3dc18f86",
   "./books.js": "c08313111f8a7cd68790b3afc7cf1995db9ac7ee8c27360ecf1d16f242fdfe8a",
-  "./boot.js": "a5aa2870c7759eb1570793cdee7ff6844e322bab5cab40e3a4a88a4cc192c6e9",
+  "./boot.js": "6369a7dc8a61c7bed0f7523675da17d44a8bded100e4695e40277fbc7ee08c75",
   "./core.js": "25d4f117762e975087573c282570e1c752d4cd80a9a5d9a5a52ffa9c9abb5301",
-  "./decor.js": "550a5c95f6142ead42119dfbf968aaa886ca4f6f567f462c3bdec6a52355dce1",
-  "./fluid.js": "537ee5273e0cb72f530052129c80f3e30dff2c9353e3731552b9397d3108e503",
+  "./decor.js": "fa9d5443e6cb641d94d53ae91bc3436840ed886354c8ce02c7480d23cea187ae",
+  "./fluid.js": "6479ff6c8ba7417b880e800ba1d52e856285b57ea24c3886fe261b7f4c06574c",
   "./fonts.css": "d2948d94c5d7df8b6b2655f358c0f462e587697daf709afcdd6a3808d5306da9",
   "./fonts/alexandria-arabic.woff2": "e8d8ca61d4da1a1a38b9454dbae92be589185efc7af0af6046f6a11c60476e99",
   "./fonts/alexandria-latin.woff2": "98ccec0bc3c456332f8fd0fcaf81d26a4e010b7fc093f9781938f976df9ffbc4",
@@ -61,17 +61,19 @@ const SHELL_DIGESTS = {
   "./fonts/tajawal/latin-6.woff2": "9986de5db80ec050300f1cea25d651a5779ae62b91a39b5667ac23d0c7668cbb",
   "./fonts/tajawal/latin-8.woff2": "de8f431c146ab1feb612cb7ced0842ae5c4e2f12067d13db0badeca73977200b",
   "./holmes.js": "c949018a074c7582b09848c61231a095645bd02ec83ca17bc39d47c8f369a764",
-  "./i18n.js": "7d8223359aa8ce197ef4e39669494398c5766890441b3ec18c84eaf4fa9d3836",
+  "./i18n.js": "2b1934a895f2acc9cc7e7551590526c806f7479d143608b4afc4f3731463278e",
   "./icon-192.png": "7fb0055011902c1d3031cd0ee3f400806d3232b781a0206b7d7a84869095dcff",
   "./icon-512-maskable.png": "ca1be066b172eac08d1a807f84be342a06f6c0e8c69019afbfe068119f386d95",
   "./icon-512.png": "98f12ba040d78c7ed6fffca91ba50c6b905ff2fed5375fc91b9fbaeee4aac359",
-  "./index.html": "f345005f675d468e3ec9e25c3eab01ce1a799a915970d5ce26baa95f68d9a3c6",
+  "./index.html": "8a668d445d541a2f16f9074946a84de7f5b883798c7b135460aa494314216828",
   "./logo-mark.svg": "d3bfef20631368710d0170a8ff7306f4ad3949fd888c717ccc6a0a3286b8c160",
   "./logo.svg": "7cd08b3f2105d4f00ddca5c2b070bb491593dbcd718a748bfe5ea917aaaa5cca",
   "./manifest.json": "259f3b5fbfc2903ec20ff8228fd667fc4847445a2e464e7a67a75332d8c26397",
-  "./styles.css": "153a1cc625a2a9a9d071229c50932d548940ad28afc14a269cccf581260f09e8",
-  "./ui27.css": "0b264ef60a32f0810fe15e9eeb75db1ba78dee00b2fcbefa8a99c5ad5d6cc442",
-  "./ui27.js": "7e68b3d467344adfa9f8568c42dcc22f4a553e8243b5c755c821e2f01771231a",
+  "./motion.css": "221d80002bfae55f63287ced8e65e270425c73449876ec32fce657ea46561583",
+  "./motion.js": "dcd25e7cebc029b18249f7a264aaef200ccb6f227a64ab4382a29e6292165d18",
+  "./styles.css": "d730baca801b5575b5663a6790645485ebbb89e3eb553fcccb82880c5850eb8a",
+  "./ui27.css": "b88e2187853f6fd82bfe86f7895f5dedbd7cd0c3b02a556d155f0075fb9e0a51",
+  "./ui27.js": "0289b459150db62f9a55778895152fb62da09215d7990ea45baa6a6f03dc8dc5",
   "./vendor/supabase-2.58.0.min.js": "6ecf0894c8d89aee0656713e2e4305a9a1aea6519ae0659cbadaccf4b9e3d931",
   "./voice.js": "6901119cffe245b966a902aa94ff1a8bb32bd27a86b638a7da6ce79f41f1a905"
 };

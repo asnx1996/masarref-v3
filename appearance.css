@@ -4,29 +4,8 @@ body[data-appearance]:not([data-appearance="classic"]).dark{--shadow:0 1px 2px #
 .theme-preview{--preview-bg:var(--bg);--preview-card:var(--card)}
 body[data-appearance]{color:var(--ink);--radius:20px;--radius-sm:14px}
 body[data-appearance="classic"]{--ambient-color:var(--primary);--ambient-secondary:var(--amber)}
-.appearance-switching *, .appearance-switching *::before, .appearance-switching *::after{transition:none!important}
+.appearance-switching :not(#btnNight *), .appearance-switching :not(#btnNight *)::before, .appearance-switching :not(#btnNight *)::after{transition:none!important}
 [hidden]{display:none!important}
-#ambientBackground{position:fixed;inset:0;pointer-events:none;z-index:-1;background:var(--grad-page);overflow:hidden}
-#ambientBackground::before,#ambientBackground::after{content:"";position:absolute;inset:0;opacity:var(--background-strength,.55);pointer-events:none}
-body[data-background="glow"] #ambientBackground::before{
-  background:radial-gradient(ellipse at 8% 4%,color-mix(in srgb,var(--ambient-color) 48%,transparent),transparent 55%),radial-gradient(ellipse at 98% 50%,color-mix(in srgb,var(--ambient-secondary) 28%,transparent),transparent 55%);
-}
-body[data-background="mesh"] #ambientBackground::before{
-  background:radial-gradient(ellipse at 5% 10%,color-mix(in srgb,var(--ambient-color) 70%,transparent),transparent 60%),radial-gradient(ellipse at 95% 65%,color-mix(in srgb,var(--ambient-secondary) 60%,transparent),transparent 60%),radial-gradient(ellipse at 25% 100%,color-mix(in srgb,var(--ambient-color) 25%,transparent),transparent 55%);
-}
-body[data-background="dots"] #ambientBackground::before{background-image:radial-gradient(circle,color-mix(in srgb,var(--ambient-color) 65%,transparent) 1px,transparent 1.2px);background-size:20px 20px}
-body[data-background="linen"] #ambientBackground::before{background-image:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ambient-color) 20%,transparent) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--ambient-secondary) 20%,transparent) 0 1px,transparent 1px 5px)}
-body[data-background="curves"] #ambientBackground::before{
-  inset:-30vh 45% 50vh -25%;border-radius:42% 58% 67% 33%;transform:rotate(-24deg);
-  background:linear-gradient(135deg,color-mix(in srgb,var(--ambient-color) 50%,transparent),color-mix(in srgb,var(--ambient-color) 8%,transparent));
-}
-body[data-background="curves"] #ambientBackground::after{
-  inset:55vh -25% -40vh 60%;border-radius:60% 35% 50% 50%;transform:rotate(25deg);
-  background:linear-gradient(135deg,color-mix(in srgb,var(--ambient-secondary) 35%,transparent),transparent);
-}
-body[data-background="landscape"] #ambientBackground{display:none}
-body[data-background]:not([data-background="landscape"]) #sky{display:none}
-body[data-background]:not([data-background="landscape"]) #loginScreen{background:transparent}
 body[data-appearance]:not([data-appearance="classic"]) header{
   /* ٢٠٪ مو أكثر: النص الثانوي (اسم المستخدم، سطر الوصف) ينحط فوق قمّة
      التدرّج، وعند ٢٦٪ ينزل لـLc ٥٩ — تحت حد ٦٠ للنص غير الجسمي بثيمَي
@@ -54,7 +33,6 @@ body[data-appearance]:not([data-appearance="classic"]) .hstat.main .val{font-siz
 body[data-appearance]:not([data-appearance="classic"]) .hstat .val{white-space:normal;overflow-wrap:anywhere}
 body[data-appearance]:not([data-appearance="classic"]).scrolled header{box-shadow:var(--shadow-lg)}
 body[data-appearance]:not([data-appearance="classic"]) .head-clock{display:none}
-/* Use solid surfaces even when the optional landscape is selected. */
 body[data-appearance]:not([data-appearance="classic"]) :is(.card,.login-card,.env,.fund,.exp,.sum-card,.dgrp){
   background:var(--grad-card);border-color:var(--line);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none;
 }
@@ -83,12 +61,6 @@ body[data-appearance]:not([data-appearance="classic"]) :is(.card,.login-card,.en
 .background-choices button[aria-pressed="true"]{border-color:var(--primary-text);background:var(--primary-soft)}
 .background-check{margin-inline-start:auto}
 .background-swatch{width:30px;height:30px;flex-shrink:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);overflow:hidden}
-.swatch-glow{background:radial-gradient(circle at 20% 20%,var(--ambient-color),var(--bg) 85%)}
-.swatch-mesh{background:radial-gradient(ellipse at 0 0,var(--ambient-color),transparent 80%),radial-gradient(ellipse at 100% 100%,var(--ambient-secondary),var(--bg) 90%)}
-.swatch-dots{background-image:radial-gradient(circle,var(--ambient-color) 1px,transparent 1.2px);background-size:6px 6px}
-.swatch-linen{background-image:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ambient-color) 40%,transparent) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--ambient-secondary) 40%,transparent) 0 1px,transparent 1px 4px)}
-.swatch-curves{background:radial-gradient(ellipse at 0 0,var(--ambient-color) 50%,var(--bg) 52%)}
-.swatch-landscape{background:linear-gradient(150deg,transparent 50%,var(--ambient-color) 51%),linear-gradient(30deg,var(--ambient-secondary) 40%,var(--bg) 41%)}
 .background-slider{display:flex;align-items:center;gap:16px}.background-slider input{flex:1;min-width:0;padding:0;accent-color:var(--primary);min-height:44px;box-shadow:none}
 .background-slider output{min-width:3.5em;text-align:center;color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
 .theme-choice:focus-visible,.background-choices button:focus-visible{outline:3px solid var(--primary-text);outline-offset:3px}
@@ -98,4 +70,3 @@ body[data-appearance]:not([data-appearance="classic"]) :is(.card,.login-card,.en
 @media(max-width:999px){body[data-appearance]:not([data-appearance="classic"]) header{position:relative}}
 @media(max-width:350px){.theme-choices{grid-template-columns:1fr}.theme-choice{display:grid;grid-template-columns:90px 1fr;column-gap:8px}.theme-preview{grid-row:span 2;height:104px}.theme-label{font-size:.82rem}.theme-description{font-size:.72rem}}
 @media(forced-colors:active){.theme-choice[aria-pressed="true"],.background-choices button[aria-pressed="true"]{outline:2px solid Highlight}.theme-check,.background-check{color:Highlight}}
-@media print{#ambientBackground{display:none}}

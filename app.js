@@ -6,9 +6,7 @@ const SUPABASE_KEY = "sb_publishable_d6EVDwJ4-neRBjtXathxxA_yXqpKUMD";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ============================================================
-   الباليتات (الثيمات) — كل باليت يجمع: لون الموقع + سماء منسّقة معه
-   لمّا يختار المستخدم باليت من الإعدادات، يتغيّر لون الواجهة وتتصبغ
-   كل السماء (نهار/غروب/ليل + الفصول) بنفس العائلة اللونية.
+   الباليتات — ألوان الأدوار والرسم البياني لكل ثيم.
    (هذا كله ألوان/بيانات عرض — ما يمسّ أي حساب أو استدعاء بيانات)
    ============================================================ */
 const DEFAULT_PAL = 'plant';
@@ -17,55 +15,14 @@ const DEFAULT_PAL = 'plant';
 // واسع (٣٠٠°) والإضاءة تتناوب، فأي قطعتين متجاورتين تفرقان بمحورين مو بواحد.
 let PALETTE = ['#2C8FB0','#748CF7','#6053BC','#CD7FC2','#A1367B','#E66A53','#A0491A','#BE9A07','#706900','#4EAC6C'];
 
-/* ثيمات التطبيق الثلاثة بـappearance.js. هذا الأساس بس حتى السماء عدها ألوان قبل ما يتحمّل */
+/* ثيمات التطبيق الثلاثة بـappearance.js. هذا الأساس بس لحد ما يتحمّل */
 const PALETTES = {
   ocean: {
     name:'بحر هادئ 🌊', primary:'#2C8FB0', amber:'#E0A24E', green:'#2FA98A', red:'#C0453E',
     chart:['#2C8FB0','#748CF7','#6053BC','#CD7FC2','#A1367B','#E66A53','#A0491A','#BE9A07','#706900','#4EAC6C'],
-    mtnDay:['#6EA3B8','#4E8098','#365F76','#254656'], mtnNight:['#25455E','#1B3548','#132838','#0C1C28'],
-    phases:[
-      'linear-gradient(160deg,#CFE6EC 0%,#E6D6D0 45%,#EEC6B8 100%)',
-      'linear-gradient(160deg,#C2E2F0 0%,#DEF0F8 55%,#F0FAFD 100%)',
-      'linear-gradient(160deg,#7FC8E8 0%,#B6E2F4 55%,#E6F6FE 100%)',
-      'linear-gradient(160deg,#8FC8DE 0%,#C2E0E4 55%,#EAF2E8 100%)',
-      'linear-gradient(160deg,#3E5E86 0%,#5E8AA8 50%,#E0A878 100%)',
-      'linear-gradient(170deg,#0E1E32 0%,#173048 55%,#22475E 100%)'
-    ],
-    seasons:{
-      spring:'linear-gradient(160deg,#CFEAE6 0%,#E2F0EC 55%,#F0F8F4 100%)',
-      summer:'linear-gradient(160deg,#5FC8E8 0%,#A6E2F4 50%,#E6F8FE 100%)',
-      autumn:'linear-gradient(160deg,#6EA8B0 0%,#9C9E88 50%,#C88E5E 100%)',
-      winter:'linear-gradient(160deg,#C6DCE8 0%,#DFEEF6 55%,#F4FBFD 100%)',
-      night:'linear-gradient(160deg,#0E1E32 0%,#173048 55%,#22475E 100%)',
-      sunset:'linear-gradient(160deg,#3E5E86 0%,#6E8AA8 48%,#E0A878 100%)',
-      sea:'linear-gradient(160deg,#2C9FC0 0%,#7FCEDE 45%,#D8F0F0 100%)'
-    }
   }
 };
 
-// هندسة الأوقات (مواقع الشمس/القمر) — مشتركة، الألوان تجي من الباليت
-const PHASE_GEOM = [
-  { h:[5,7],   sun:true,  x:14, y:70 },
-  { h:[7,11],  sun:true,  x:30, y:34 },
-  { h:[11,15], sun:true,  x:50, y:14 },
-  { h:[15,18], sun:true,  x:72, y:32 },
-  { h:[18,20], sun:true,  x:86, y:72 },
-  { h:[20,5],  sun:false, x:64, y:20 }
-];
-// هندسة الفصول (شمس/قمر + الموقع + الذرات) — مشتركة، التدرّج من الباليت
-const SEASON_META = {
-  spring: { body:'sun',  x:38, y:20, particles:'petal' },
-  summer: { body:'sun',  x:52, y:11, particles:null },
-  autumn: { body:'sun',  x:72, y:40, particles:'leaf' },
-  winter: { body:'sun',  x:64, y:26, particles:'snow' },
-  night:  { body:'moon', x:70, y:15, particles:null },
-  sunset: { body:'sun',  x:50, y:44, particles:null },
-  sea:    { body:'sun',  x:30, y:14, particles:null }
-};
-const SEASON_NAMES = {
-  auto:'تلقائي (حسب الوقت) ☀️🌙', spring:'ربيع 🌸', summer:'صيف ☀️', autumn:'خريف 🍂',
-  winter:'شتاء ❄️', night:'ليل ونجوم 🌌', sunset:'غروب 🌇', sea:'بحر 🌊'
-};
 let activePal = PALETTES[DEFAULT_PAL] || PALETTES.ocean;
 
 let state = { month:'', budget:null, expenses:[], debts:[], locked:false, ready:false };
@@ -227,55 +184,6 @@ const D2R = Math.PI / 180;
    ٠٫٢ و٠٫٤٥: تكفي حتى تحسّها من نفس عائلة الثيم، وما تكفي حتى
    تخلّي السماء تنكر شنو هي.
    ------------------------------------------------------------ */
-function hueMix(absDeg, palH, mix){
-  const a = absDeg * D2R;
-  let d = palH - a;                       /* أقصر قوس بين الصبغتين */
-  while(d >  Math.PI) d -= 2 * Math.PI;
-  while(d < -Math.PI) d += 2 * Math.PI;
-  return a + d * mix;
-}
-function skyFrom(primary, spec){
-  const palH = _oklch(primary)[2];
-  const n = spec.stops.length - 1;
-  return 'linear-gradient(' + spec.angle + 'deg,' + spec.stops.map((st, i) =>
-    _lch(st[0], st[1], hueMix(st[2], palH, st[3])) + ' ' + Math.round(i / n * 100) + '%'
-  ).join(',') + ')';
-}
-/* أوقات اليوم الستة — بنفس ترتيب PHASE_GEOM */
-const SKY_PHASES = [
-  { angle:160, stops:[[0.72,0.075,285,.35],[0.82,0.070, 20,.30],[0.88,0.062, 55,.25]] },  /* فجر */
-  { angle:160, stops:[[0.83,0.055,250,.45],[0.92,0.032,235,.40],[0.97,0.014,220,.40]] },  /* صباح */
-  { angle:160, stops:[[0.76,0.075,250,.45],[0.88,0.045,240,.40],[0.96,0.020,225,.40]] },  /* ظهر */
-  { angle:160, stops:[[0.78,0.060,248,.42],[0.88,0.042,210,.35],[0.94,0.030, 70,.30]] },  /* عصر */
-  { angle:160, stops:[[0.46,0.080,290,.35],[0.66,0.090, 30,.30],[0.80,0.092, 62,.25]] },  /* غروب */
-  { angle:170, stops:[[0.18,0.045,265,.45],[0.27,0.055,262,.42],[0.35,0.058,258,.40]] }   /* ليل */
-];
-/* الفصول/الخلفيات — الثلاثة الأخيرة جديدة وتنضاف لكل الباليتات */
-const SKY_SEASONS = {
-  spring: { angle:160, stops:[[0.86,0.050,245,.42],[0.93,0.030,350,.35],[0.97,0.018, 40,.30]] },
-  summer: { angle:160, stops:[[0.78,0.085,245,.45],[0.89,0.052,235,.40],[0.97,0.022,220,.40]] },
-  autumn: { angle:160, stops:[[0.80,0.070, 75,.35],[0.72,0.088, 55,.32],[0.63,0.090, 40,.30]] },
-  winter: { angle:160, stops:[[0.85,0.028,250,.45],[0.92,0.016,240,.42],[0.98,0.008,230,.40]] },
-  night:  { angle:170, stops:[[0.16,0.045,265,.45],[0.26,0.055,262,.42],[0.34,0.058,258,.40]] },
-  sunset: { angle:160, stops:[[0.48,0.080,290,.35],[0.68,0.090, 30,.30],[0.81,0.092, 62,.25]] },
-  sea:    { angle:160, stops:[[0.68,0.085,210,.42],[0.82,0.058,195,.38],[0.93,0.030, 85,.28]] },
-  /* --- خلفيات جديدة --- */
-  /* فجر: بنفسجي عالي، وردي بالوسط، وكريم دافي عند الأفق */
-  dawn:   { angle:165, stops:[[0.50,0.085,292,.35],[0.76,0.080, 15,.22],[0.93,0.046, 62,.25]] },
-  /* مطر: رمادي مزرق بتشبّع واطي — الجو مغيّم فالألوان تنطفي */
-  rain:   { angle:172, stops:[[0.58,0.030,250,.45],[0.71,0.026,245,.42],[0.84,0.018,240,.40]] },
-  /* شفق: كحلي شبه أسود يتحول لأخضر الشفق وبعدين تركوازي.
-     نسبة السحب هنا واطية جداً (٠٫١) — ألوان الشفق فيزيائية، ولمن
-     جرّبناها بـ٠٫٢٢ الثيمات الدافئة (رملي/وردي) سحبت الأخضر للزيتوني.
-     لو سحبناها للثيم
-     تنكسر ويصير المشهد ملوّن اعتباطاً بدل ما يبقى شفقاً. */
-  aurora: { angle:172, stops:[[0.12,0.040,268,.30],[0.26,0.080,152,.10],[0.38,0.085,185,.10]] }
-};
-/* جبال بأربع طبقات — الإضاءة تنزل مع القرب حتى يبين العمق */
-function mtnFrom(primary, ls, C){
-  const h = _oklch(primary)[2];
-  return ls.map(L => _lch(L, C, h));
-}
 /* ألوان الدونات: قوس ٣٠٠° بإضاءة متناوبة — أي قطعتين متجاورتين
    تفرقان بمحورين (صبغة وإضاءة) مو بمحور واحد */
 function chartFrom(primary){
@@ -288,35 +196,11 @@ function chartFrom(primary){
 }
 /* باليت كامل من لون واحد + ألوان الأدوار */
 function makePal(name, primary, amber, green, red){
-  const seasons = {};
-  Object.keys(SKY_SEASONS).forEach(k => { seasons[k] = skyFrom(primary, SKY_SEASONS[k]); });
   return {
     name, primary, amber, green, red,
-    chart: chartFrom(primary),
-    mtnDay:   mtnFrom(primary, [0.70, 0.60, 0.50, 0.40], 0.035),
-    mtnNight: mtnFrom(primary, [0.33, 0.27, 0.21, 0.15], 0.045),
-    phases: SKY_PHASES.map(sp => skyFrom(primary, sp)),
-    seasons
+    chart: chartFrom(primary)
   };
 }
-
-/* والخلفيات الثلاث الجديدة تنضاف للباليتات المكتوبة بالإيد هم —
-   ما ننسخهن يدوي، نشتقهن من لون كل باليت بنفس الوصف */
-['dawn', 'rain', 'aurora'].forEach(k => {
-  Object.keys(PALETTES).forEach(id => {
-    const p = PALETTES[id];
-    if(!p.seasons[k]) p.seasons[k] = skyFrom(p.primary, SKY_SEASONS[k]);
-  });
-});
-/* هندسة الخلفيات الجديدة + أسماؤها */
-SEASON_META.dawn   = { body:'sun',  x:16, y:70, particles:null };
-SEASON_META.rain   = { body:'sun',  x:62, y:26, particles:'rain' };
-SEASON_META.aurora = { body:'moon', x:76, y:16, particles:null, aurora:true };
-SEASON_NAMES.dawn   = 'فجر 🌅';
-SEASON_NAMES.rain   = 'مطر 🌧️';
-SEASON_NAMES.aurora = 'شفق قطبي 🌠';
-/* الخلفيات المعتمة تاخذ جبال الليل */
-const DARK_SEASONS = new Set(['night', 'aurora', 'dawn']);
 
 function applyTheme(primary){
   setRole('primary', primary);
@@ -332,7 +216,7 @@ function saveTheme(primary){
   applyTheme(primary);
 }
 
-/* ---------- الباليت (لون الموقع + السماء المنسّقة) ---------- */
+/* ---------- الباليت ---------- */
 function applyPalette(id, save){
   if(typeof pauseAppearanceTransitions === 'function') pauseAppearanceTransitions();
   const p = PALETTES[id] || PALETTES[DEFAULT_PAL];
@@ -341,13 +225,8 @@ function applyPalette(id, save){
   setRole('amber',   p.amber);
   setRole('green',   p.green);
   setRole('red',     harmonizeRed(p.red || '#C0453E', p.primary));
-  PALETTE = p.chart;
+  PALETTE = (DARK_ON && p.chartDark) || p.chart;
   if(save !== false){ try{ LS.set('mas_palette', id); }catch(_){} }
-  /* بناء السماء (٤٠ نجمة + ٢٦ شجرة + ذرات، كلهن بأنميشن لانهائي) ثقيل.
-     أول نداء يجي من loadPalette() بلحظة الافتتاح — بالضبط لمن اللوجو
-     يتحرك — فچان يقطّع الحركة. هسه يتأجّل لما تخلص. وبعد الافتتاح
-     afterSplash تنفّذه بوقت فراغ الخيط، فضغطة تغيير الثيم تبقى فورية. */
-  try{ (window.afterSplash || (f => f()))(() => { try{ updateSky(); }catch(_){} }); }catch(_){}
   try{ applyDark(); }catch(_){}          // يزامن لون شريط المتصفح (theme-color)
   try{ if(session) render(); }catch(_){} // يعيد تلوين الدونات/المفتاح بألوان الباليت
 }
@@ -441,20 +320,6 @@ function setFontScale(pct){
   fontScale = Math.max(80, Math.min(140, parseInt(pct, 10) || 100));
   try{ LS.set('mas_fontscale', String(fontScale)); }catch(_){}
   applyFontScale(fontScale);
-}
-
-/* ---------- تغويش خلفية السماء (0-100) ---------- */
-let skyBlur = 0;
-try{ skyBlur = parseInt(LS.get('mas_skyblur') || '0', 10) || 0; }catch(_){}
-function applySkyBlur(v){
-  const pct = Math.max(0, Math.min(100, Number(v) || 0));
-  const px = (pct / 100 * 18).toFixed(1);   // أقصى تغويش ~18px
-  document.documentElement.style.setProperty('--sky-blur', px + 'px');
-}
-function setSkyBlur(v){
-  skyBlur = Math.max(0, Math.min(100, parseInt(v, 10) || 0));
-  try{ LS.set('mas_skyblur', String(skyBlur)); }catch(_){}
-  applySkyBlur(skyBlur);
 }
 
 /* ---------- المودال ---------- */
@@ -1090,7 +955,7 @@ function tabShown(id){
 }
 function tabIsStale(id){ return tabBuiltAt[id] !== dataVersion; }
 /* التبويبات اللي render() مسؤول عن بنائها — الباقي إله دواله الخاصة */
-const LAZY_TABS = new Set(['tab-dash', 'tab-add', 'tab-budget']);
+const LAZY_TABS = new Set(['tab-dash', 'tab-add', 'tab-save', 'tab-budget']);
 
 function render(){
   const b = state.budget || { salary1:0, salary2:0, categories:[], locked:false };
@@ -1304,7 +1169,7 @@ function render(){
        حذف/تعديل جوّا زر، وهذا يخرب قراءة الشاشة الناطقة. */
     envHtml += `
       <div class="env${isOpen?' open':''}">
-        <div class="env-head clickable" onclick="toggleEnv(${ci})" tabindex="0" role="button" aria-expanded="${isOpen}" aria-label="${isOpen?'سكّر':'افتح'} حركات تصنيف ${esc(c.name)}" title="اضغط حتى تشوف مصاريف وسحوبات هذا التصنيف">
+        <div class="env-head clickable" onclick="toggleEnv(${ci})" tabindex="0" role="button" aria-expanded="${isOpen}" aria-label="${isOpen?'سكّر':'افتح'} حركات تصنيف ${esc(c.name)}">
           <div class="env-top">
             <span class="env-name">${esc(c.name)} <span class="env-caret">${ic(isOpen?'chev-up':'chev-down')}</span></span>
             <span class="env-left ${left<0?'over':''}">${left<0 ? 'تجاوز ' + fmt(-left) : 'باقي ' + fmt(left)}</span>
@@ -1390,11 +1255,11 @@ function render(){
     state._fundTotal = totalBal;
   }
   state._dashFunds = fundView;   /* اللوحة تحتاجها حتى لو تبويب المصروف مخفي */
-  if(tabShown('tab-add')) $('saveList').innerHTML = saveHtml;
+  if(tabShown('tab-save')) $('saveList').innerHTML = saveHtml;
 
   /* القروض انشالت — الصندوق إله سحب ونقل وإيداع بس */
   state._dashDebts = [];
-  if(tabShown('tab-add') && $('debtList')) $('debtList').innerHTML = '';
+  if(tabShown('tab-save') && $('debtList')) $('debtList').innerHTML = '';
 
   /* مصاريف على تصنيفات غير موجودة بالميزانية */
   Object.keys(spentByCat).forEach(k => {
@@ -1422,10 +1287,12 @@ function render(){
   }
 
   /* ===== تبويب المصروف: الفلتر + القوائم + تصنيفات الفورم ===== */
-  if(tabShown('tab-add')){
-    renderExpenseList();
+  if(tabShown('tab-save')){
     buildFundMoveFilters();
     renderFundMoves();
+  }
+  if(tabShown('tab-add')){
+    renderExpenseList();
 
     /* قائمة تصنيفات فورم الإضافة (بدون صناديق الادخار) */
     const sel = $('expCat');
@@ -3118,7 +2985,7 @@ function renderSettings(){
       <summary><span class="sa-ico ic-box">${ic('palette')}</span>المظهر<span class="sa-chev">›</span></summary>
       <div class="sa-body">
       ${typeof appearanceSettings === 'function' ? appearanceSettings() : ''}
-      <div class="set-toggle" id="legacyDarkControl" style="margin-top:0" ${typeof isModernAppearance === 'function' && isModernAppearance(curPal)?'hidden':''}>
+      <div class="set-toggle" id="darkControl" style="margin-top:0">
         <span class="st-lbl">🌙 الوضع الداكن (دارك مود)</span>
         <label class="switch"><input type="checkbox" id="darkToggle" ${DARK_ON?'checked':''}><span class="track"></span><span class="knob"></span></label>
       </div>
@@ -3153,16 +3020,6 @@ function renderSettings(){
         <option value="mean">متنمّرة — يعايرك بفلوسك 😈</option>
       </select>
       <div class="hint" style="margin-top:4px">تحدد شلون يحچي ويّاك: نكت وسوالف، لو تحقيق مرح، لو محقق قلقان على فلوسك، لو متنمّر ما يرحم.</div>
-      <div id="landscapeControls" ${typeof currentBackground === 'function' && currentBackground() !== 'landscape'?'hidden':''}>
-      <label style="margin-top:12px">🌤 ثيم الخلفية (الفصول)</label>
-      <select id="seasonSel">
-        ${Object.keys(SEASON_NAMES).map(k => `<option value="${k}">${SEASON_NAMES[k]}</option>`).join('')}
-      </select>
-      <div class="hint" style="margin-top:4px">«تلقائي» يغيّر السماء مع ساعة اليوم (شمس وقمر ونجوم). باقي الثيمات ثابتة بمزاج الفصل.</div>
-      <label style="margin-top:12px">🌫️ تغويش الخلفية (${skyBlur}٪)</label>
-      <div class="blur-row"><input type="range" id="skyBlurRange" min="0" max="100" step="1" value="${skyBlur}"><span class="blur-val" id="skyBlurVal">${skyBlur}</span></div>
-      <div class="hint" style="margin-top:4px">يغوّش السماء والخلفية فقط — البطاقات تبقى واضحة.</div>
-      </div>
       <label style="margin-top:12px">🔤 نوع الخط</label>
       <select id="fontSel">
         ${Object.keys(FONTS).map(k => `<option value="${k}" style="font-family:${FONTS[k].stack}${FONT_FALLBACK}">${FONTS[k].name}</option>`).join('')}
@@ -3294,18 +3151,6 @@ function renderSettings(){
     };
   }
   $('btnLangS').onclick = toggleLang;
-  if($('seasonSel')){
-    $('seasonSel').value = skySeason;
-    $('seasonSel').onchange = (e) => { setSeason(e.target.value); toast('انتغيّر الثيم ✓ 🌤'); };
-  }
-  if($('skyBlurRange')){
-    $('skyBlurRange').oninput = (e) => {
-      const v = e.target.value;
-      applySkyBlur(v);
-      if($('skyBlurVal')) $('skyBlurVal').textContent = v;
-    };
-    $('skyBlurRange').onchange = (e) => setSkyBlur(e.target.value);
-  }
   if($('curSel')){
     $('curSel').value = CURRENCY;
     $('curSel').onchange = (e) => { setCurrency(e.target.value); toast('انتغيّرت العملة ✓ 💵'); };
@@ -3412,9 +3257,7 @@ function renderSettings(){
     $('holmesMood').onchange = (e) => { try{ setHolmesMood(e.target.value); }catch(_){} };
   }
   if($('darkToggle')) $('darkToggle').onchange = (e) => {
-    DARK_ON = e.target.checked;
-    LS.set('mas_dark', DARK_ON ? 'on' : 'off');
-    applyDark();
+    setDark(e.target.checked);
     toast(DARK_ON ? 'الوضع الداكن 🌙 — عيونك ترتاح' : 'رجعنا للوضع الفاتح ☀️');
   };
   $('btnClockS').onclick = () => {
@@ -3904,15 +3747,8 @@ document.querySelectorAll('nav button').forEach(btn => {
   btn.onclick = () => gotoTab(btn.dataset.tab);
 });
 
-/* ---------- سلايدر تبويب المصروف (مصاريف / صناديق) ---------- */
-window.setSeg = (id) => {
-  document.querySelectorAll('#opSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.seg === id));
-  const se = $('seg-exp'), sf = $('seg-funds');
-  if(se) se.style.display = (id === 'seg-exp') ? '' : 'none';
-  if(sf) sf.style.display = (id === 'seg-funds') ? '' : 'none';
-};
-document.querySelectorAll('#opSeg .seg-btn').forEach(b => { b.onclick = () => setSeg(b.dataset.seg); });
-window.gotoFunds = () => { gotoTab('tab-add'); setSeg('seg-funds'); };
+/* الصناديق إلها تبويبها: «الادخار» */
+window.gotoFunds = () => gotoTab('tab-save');
 
 $('btnLogin').onclick = doLogin;
 $('liPass').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
@@ -4110,9 +3946,14 @@ window.deleteBill = async (id) => {
 let reconItems = [];
 let RECON_ON = LS.get('mas_recon') !== 'off';   // ظاهر افتراضياً
 let DARK_ON = LS.get('mas_dark') === 'on';      // فاتح افتراضياً
+function setDark(on){
+  DARK_ON = !!on;
+  LS.set('mas_dark', DARK_ON ? 'on' : 'off');
+  applyPalette(curPaletteId(), false);
+}
 function applyDark(){
-  const modern = typeof isModernAppearance === 'function' && isModernAppearance(curPaletteId());
-  document.body.classList.toggle('dark', modern ? !!APPEARANCE_THEMES[curPaletteId()].dark : DARK_ON);
+  /* الداكن مفتاح لحاله: كل ثيم إله نسخة فاتحة ونسخة داكنة */
+  document.body.classList.toggle('dark', DARK_ON);
   if(typeof syncAppearance === 'function') syncAppearance();
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
